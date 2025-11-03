@@ -1,0 +1,23 @@
+==========================================
+gpu_id:0
+s:0
+t:1
+max_epoch:20
+batch_size:64
+worker:1
+dset:office
+lr:0.01
+net:resnet50
+seed:2020
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+class_num:31
+name_src:A
+output_dir_src:san\uda\office\A
+
+Task: A, Iter:80/800; Accuracy = 79.08%

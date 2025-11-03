@@ -1,0 +1,165 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Dict, List, Sequence, Tuple
+
+import torch
+from PIL import Image
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms
+
+__all__ = [
+    "DomainImageDataset",
+    "build_transforms",
+    "resolve_domain_path",
+    "create_domain_loaders",
+]
+
+
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".tiff")
+
+
+def build_transforms(resize_size: int = 256, crop_size: int = 224) -> Tuple[transforms.Compose, transforms.Compose]:
+    normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    train_transform = transforms.Compose(
+        [
+            transforms.Resize((resize_size, resize_size)),
+            transforms.RandomCrop(crop_size),
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            normalize,
+        ]
+    )
+    eval_transform = transforms.Compose(
+        [
+            transforms.Resize((resize_size, resize_size)),
+            transforms.CenterCrop(crop_size),
+            transforms.ToTensor(),
+            normalize,
+        ]
+    )
+    return train_transform, eval_transform
+
+
+def resolve_domain_path(data_root: Path, dataset_name: str, domain: str) -> Path:
+    """Return the directory containing images for the selected domain."""
+    base = data_root / dataset_name
+    if not base.exists():
+        raise FileNotFoundError(f"Dataset root '{base}' not found.")
+    candidates = [
+        base / domain,
+        base / f"{dataset_name}31" / domain,
+    ]
+    for candidate in candidates:
+        if (candidate / "images").exists():
+            return candidate / "images"
+        if candidate.exists():
+            return candidate
+    for subdir in base.rglob("*"):
+        if subdir.is_dir() and subdir.name.lower() == domain.lower():
+            if (subdir / "images").exists():
+                return subdir / "images"
+            return subdir
+    raise FileNotFoundError(f"Unable to locate dataset directory for domain '{domain}' under {base}")
+    
+
+def _iter_image_files(root: Path) -> List[Path]:
+    files: List[Path] = []
+    for path in root.rglob("*"):
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS:
+            files.append(path)
+    files.sort()
+    return files
+
+
+def _split_indices(length: int, train_ratio: float, seed: int) -> Tuple[List[int], List[int]]:
+    if length == 0:
+        return [], []
+    if length == 1:
+        return [0], [0]
+    train_ratio = min(max(train_ratio, 0.0), 1.0)
+    generator = torch.Generator()
+    generator.manual_seed(seed)
+    indices = torch.randperm(length, generator=generator).tolist()
+    train_size = int(length * train_ratio)
+    train_size = min(max(train_size, 1), length - 1)
+    train_indices = indices[:train_size]
+    valid_indices = indices[train_size:]
+    if not valid_indices:
+        valid_indices = indices[:1]
+    return train_indices, valid_indices
+
+
+class DomainImageDataset(Dataset):
+    """Simple dataset that mirrors the structure used in the original notebooks."""
+
+    def __init__(
+        self,
+        files: Sequence[Path],
+        class_to_idx: Dict[str, int],
+        transform: transforms.Compose | None = None,
+    ) -> None:
+        if not files:
+            raise RuntimeError("No image files found for the requested domain.")
+        self.files = [Path(f) for f in files]
+        self.class_to_idx = class_to_idx
+        self.transform = transform
+        self.targets = [self.class_to_idx[path.parent.name] for path in self.files]
+
+    def __len__(self) -> int:
+        return len(self.files)
+
+    def __getitem__(self, index: int):
+        path = self.files[index]
+        image = Image.open(path).convert("RGB")
+        if self.transform:
+            image = self.transform(image)
+        return image, self.targets[index]
+
+
+def create_domain_loaders(
+    *,
+    data_root: Path,
+    dataset_name: str,
+    source_domain: str,
+    target_domain: str,
+    batch_size: int,
+    num_workers: int,
+    train_ratio: float,
+    seed: int,
+    pin_memory: bool,
+) -> Dict[str, DataLoader]:
+    train_transform, eval_transform = build_transforms()
+    source_root = resolve_domain_path(data_root, dataset_name, source_domain)
+    target_root = resolve_domain_path(data_root, dataset_name, target_domain)
+    #print(source_root)
+
+    source_files = _iter_image_files(source_root)
+    target_files = _iter_image_files(target_root)
+
+    class_names = sorted({path.parent.name for path in source_files + target_files})
+    #print(class_names)
+    if not class_names:
+        raise RuntimeError("No class folders found across source and target domains.")
+    class_to_idx = {name: idx for idx, name in enumerate(class_names)}
+
+    train_indices, valid_indices = _split_indices(len(source_files), train_ratio, seed)
+    source_train_files = [source_files[i] for i in train_indices]
+    source_eval_files = [source_files[i] for i in valid_indices]
+
+    source_train = DomainImageDataset(source_train_files, class_to_idx, transform=train_transform)
+    source_eval = DomainImageDataset(source_eval_files, class_to_idx, transform=eval_transform)
+    target_eval = DomainImageDataset(target_files, class_to_idx, transform=eval_transform)
+
+    loader_kwargs = {
+        "batch_size": batch_size,
+        "num_workers": num_workers,
+        "pin_memory": pin_memory,
+        "persistent_workers": num_workers > 0,
+    }
+
+    return {
+        "source_tr": DataLoader(source_train, shuffle=True, drop_last=False, **loader_kwargs),
+        "source_te": DataLoader(source_eval, shuffle=False, drop_last=False, **loader_kwargs),
+        "test": DataLoader(target_eval, shuffle=False, drop_last=False, **loader_kwargs),
+    }
