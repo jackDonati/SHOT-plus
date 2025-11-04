@@ -11,8 +11,10 @@ from torchvision import transforms
 __all__ = [
     "DomainImageDataset",
     "build_transforms",
+    "collect_domain_files",
     "resolve_domain_path",
     "create_domain_loaders",
+    "create_target_loaders",
 ]
 
 
@@ -72,6 +74,29 @@ def _iter_image_files(root: Path) -> List[Path]:
     return files
 
 
+def collect_domain_files(
+    *,
+    data_root: Path,
+    dataset_name: str,
+    domains: Sequence[str],
+) -> Tuple[Dict[str, int], Dict[str, List[Path]]]:
+    """Collect image files for the given domains and build a shared class mapping."""
+    files_by_domain: Dict[str, List[Path]] = {}
+    class_names = set()
+
+    for domain in domains:
+        root = resolve_domain_path(data_root, dataset_name, domain)
+        files = _iter_image_files(root)
+        files_by_domain[domain] = files
+        class_names.update(path.parent.name for path in files)
+
+    if not class_names:
+        raise RuntimeError("No class folders found across the requested domains.")
+
+    class_to_idx = {name: idx for idx, name in enumerate(sorted(class_names))}
+    return class_to_idx, files_by_domain
+
+
 def _split_indices(length: int, train_ratio: float, seed: int) -> Tuple[List[int], List[int]]:
     if length == 0:
         return [], []
@@ -98,12 +123,15 @@ class DomainImageDataset(Dataset):
         files: Sequence[Path],
         class_to_idx: Dict[str, int],
         transform: transforms.Compose | None = None,
+        *,
+        return_index: bool = False,
     ) -> None:
         if not files:
             raise RuntimeError("No image files found for the requested domain.")
         self.files = [Path(f) for f in files]
         self.class_to_idx = class_to_idx
         self.transform = transform
+        self.return_index = return_index
         self.targets = [self.class_to_idx[path.parent.name] for path in self.files]
 
     def __len__(self) -> int:
@@ -114,7 +142,10 @@ class DomainImageDataset(Dataset):
         image = Image.open(path).convert("RGB")
         if self.transform:
             image = self.transform(image)
-        return image, self.targets[index]
+        target = self.targets[index]
+        if self.return_index:
+            return image, target, index
+        return image, target
 
 
 def create_domain_loaders(
@@ -130,18 +161,14 @@ def create_domain_loaders(
     pin_memory: bool,
 ) -> Dict[str, DataLoader]:
     train_transform, eval_transform = build_transforms()
-    source_root = resolve_domain_path(data_root, dataset_name, source_domain)
-    target_root = resolve_domain_path(data_root, dataset_name, target_domain)
-    #print(source_root)
+    class_to_idx, files_by_domain = collect_domain_files(
+        data_root=data_root,
+        dataset_name=dataset_name,
+        domains=[source_domain, target_domain],
+    )
 
-    source_files = _iter_image_files(source_root)
-    target_files = _iter_image_files(target_root)
-
-    class_names = sorted({path.parent.name for path in source_files + target_files})
-    #print(class_names)
-    if not class_names:
-        raise RuntimeError("No class folders found across source and target domains.")
-    class_to_idx = {name: idx for idx, name in enumerate(class_names)}
+    source_files = files_by_domain[source_domain]
+    target_files = files_by_domain[target_domain]
 
     train_indices, valid_indices = _split_indices(len(source_files), train_ratio, seed)
     source_train_files = [source_files[i] for i in train_indices]
@@ -162,4 +189,73 @@ def create_domain_loaders(
         "source_tr": DataLoader(source_train, shuffle=True, drop_last=False, **loader_kwargs),
         "source_te": DataLoader(source_eval, shuffle=False, drop_last=False, **loader_kwargs),
         "test": DataLoader(target_eval, shuffle=False, drop_last=False, **loader_kwargs),
+    }
+
+
+def create_target_loaders(
+    *,
+    data_root: Path,
+    dataset_name: str,
+    source_domain: str,
+    target_domain: str,
+    batch_size: int,
+    num_workers: int,
+    pin_memory: bool,
+) -> Dict[str, DataLoader]:
+    train_transform, eval_transform = build_transforms()
+    class_to_idx, files_by_domain = collect_domain_files(
+        data_root=data_root,
+        dataset_name=dataset_name,
+        domains=[source_domain, target_domain],
+    )
+
+    target_files = files_by_domain[target_domain]
+
+    target_train = DomainImageDataset(
+        target_files,
+        class_to_idx,
+        transform=train_transform,
+        return_index=True,
+    )
+    target_eval = DomainImageDataset(
+        target_files,
+        class_to_idx,
+        transform=eval_transform,
+        return_index=True,
+    )
+    target_test = DomainImageDataset(
+        target_files,
+        class_to_idx,
+        transform=eval_transform,
+        return_index=True,
+    )
+
+    return {
+        "target": DataLoader(
+            target_train,
+            batch_size=batch_size,
+            shuffle=True,
+            drop_last=False,
+            num_workers=num_workers,
+            pin_memory=pin_memory,
+            persistent_workers=num_workers > 0,
+        ),
+        "target_te": DataLoader(
+            target_eval,
+            batch_size=batch_size * 3,
+            shuffle=False,
+            drop_last=False,
+            num_workers=num_workers,
+            pin_memory=pin_memory,
+            persistent_workers=num_workers > 0,
+        ),
+        "test": DataLoader(
+            target_test,
+            batch_size=batch_size * 3,
+            shuffle=False,
+            drop_last=False,
+            num_workers=num_workers,
+            pin_memory=pin_memory,
+            persistent_workers=num_workers > 0,
+        ),
     }
