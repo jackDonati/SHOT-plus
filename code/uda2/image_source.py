@@ -20,6 +20,8 @@ from network import ResBase, VGGBase, feat_bottleneck, feat_classifier
 TRAIN_SPLIT = 0.9
 LR_GAMMA = 10.0
 LR_POWER = 0.75
+MODEL_NAME = ""
+TRAIN_AGAIN = False  # <--- added flag to control retraining
 
 
 def set_seed(seed: int) -> None:
@@ -116,8 +118,27 @@ def train_source(args):
     netB = feat_bottleneck(feature_dim=netF.in_features, bottleneck_dim=args.bottleneck, type=args.classifier).to(device)
     netC = feat_classifier(class_num=args.class_num, bottleneck_dim=args.bottleneck, type=args.layer).to(device)
 
-   
+     #### added
+    torch.backends.cudnn.benchmark = True       # <— disabilita tuning lento del 1° batch
 
+    # (B) TF32 su Ampere (RTX 3050): accelera le conv/matmul in FP32
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    try:
+        torch.set_float32_matmul_precision('high')
+    except Exception:
+        pass
+
+    # c) channels_last (ottimizza layout memoria per conv2d)
+    netF = netF.to(memory_format=torch.channels_last)
+    netB = netB.to(memory_format=torch.channels_last)
+    netC = netC.to(memory_format=torch.channels_last)
+
+    # (C) Mixed Precision (AMP) + GradScaler
+    scaler = torch.amp.GradScaler('cuda',enabled=(torch.cuda.is_available()))
+    #### fine added
+
+   
     best_netF = netF.state_dict()
     best_netB = netB.state_dict()
     best_netC = netC.state_dict()
@@ -163,16 +184,27 @@ def train_source(args):
         iter_num += 1
         optimizer = lr_scheduler(optimizer, iter_num=iter_num, max_iter=max_iter)
 
-        inputs_source = inputs_source.to(device, non_blocking=True)
+        # sposta input su GPU e imposta il layout channels_last
+        inputs_source = inputs_source.to(device, non_blocking=True).to(memory_format=torch.channels_last)
         labels_source = labels_source.to(device, non_blocking=True)
-        outputs_source = netC(netB(netF(inputs_source)))
-        classifier_loss = CrossEntropyLabelSmooth(
-            num_classes=args.class_num, epsilon=args.smooth
-        )(outputs_source, labels_source)
 
-        optimizer.zero_grad()
-        classifier_loss.backward()
-        optimizer.step()
+        # forward in mixed precision
+        optimizer.zero_grad(set_to_none=True)
+        with torch.amp.autocast('cuda',enabled=(device.type == "cuda")):
+            feats = netF(inputs_source)
+            feats = netB(feats)
+            outputs_source = netC(feats)
+            classifier_loss = CrossEntropyLabelSmooth(
+                num_classes=args.class_num, epsilon=args.smooth
+            )(outputs_source, labels_source)
+
+        # backward + step con GradScaler
+        scaler.scale(classifier_loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        ###
+
+
         cur_epoch = 1 + (iter_num - 1) // n_batches_per_epoch
         cur_batch = 1 + (iter_num - 1) % n_batches_per_epoch
         pbar.set_postfix({
@@ -212,9 +244,9 @@ def train_source(args):
             netC.train()
 
     pbar.close()
-    torch.save(best_netF, os.path.join(args.output_dir_src, "source_F.pt"))
-    torch.save(best_netB, os.path.join(args.output_dir_src, "source_B.pt"))
-    torch.save(best_netC, os.path.join(args.output_dir_src, "source_C.pt"))
+    torch.save(best_netF, os.path.join(args.output_dir_src, f"{MODEL_NAME}source_F.pt"))
+    torch.save(best_netB, os.path.join(args.output_dir_src, f"{MODEL_NAME}source_B.pt"))
+    torch.save(best_netC, os.path.join(args.output_dir_src, f"{MODEL_NAME}source_C.pt"))
 
     return netF, netB, netC
 
@@ -242,9 +274,10 @@ def test_target(args):
     netB = feat_bottleneck(feature_dim=netF.in_features, bottleneck_dim=args.bottleneck, type=args.classifier).to(device)
     netC = feat_classifier(class_num=args.class_num, bottleneck_dim=args.bottleneck, type=args.layer).to(device)
 
-    netF.load_state_dict(torch.load(os.path.join(args.output_dir_src, "source_F.pt"), map_location=device))
-    netB.load_state_dict(torch.load(os.path.join(args.output_dir_src, "source_B.pt"), map_location=device))
-    netC.load_state_dict(torch.load(os.path.join(args.output_dir_src, "source_C.pt"), map_location=device))
+    netF.load_state_dict(torch.load(os.path.join(args.output_dir_src, f"{MODEL_NAME}source_F.pt"), map_location=device))
+    netB.load_state_dict(torch.load(os.path.join(args.output_dir_src, f"{MODEL_NAME}source_B.pt"), map_location=device))
+    netC.load_state_dict(torch.load(os.path.join(args.output_dir_src, f"{MODEL_NAME}source_C.pt"), map_location=device))
+    netF.eval(); netB.eval(); netC.eval()
 
     if args.dset == "VISDA-C":
         acc, acc_list = cal_acc(loaders["test"], netF, netB, netC, True)
@@ -274,7 +307,7 @@ def parse_args():
     parser.add_argument("--t", type=int, default=1, help="target index")
     parser.add_argument("--max_epoch", type=int, default=20, help="epochs")
     parser.add_argument("--batch_size", type=int, default=64, help="mini-batch size")
-    parser.add_argument("--worker", type=int, default=1, help="number of workers")
+    parser.add_argument("--worker", type=int, default=2, help="number of workers")
     parser.add_argument("--dset", type=str, default="office", choices=["VISDA-C", "office", "office-home"])
     parser.add_argument("--lr", type=float, default=1e-2, help="learning rate")
     parser.add_argument("--net", type=str, default="resnet50", help="vgg16, resnet18, resnet34, resnet50, resnet101")
@@ -322,11 +355,12 @@ def main() -> None:
     args.output_dir_src = os.path.join(args.output, args.da, args.dset, args.name_src)
     os.makedirs(args.output_dir_src, exist_ok=True)
 
-    with open(os.path.join(args.output_dir_src, "log.txt"), "w", encoding="utf-8") as log_file:
-        args.out_file = log_file
-        log_file.write(print_args(args) + "\n")
-        log_file.flush()
-        train_source(args)
+    if TRAIN_AGAIN:
+        with open(os.path.join(args.output_dir_src, "log.txt"), "w", encoding="utf-8") as log_file:
+            args.out_file = log_file
+            log_file.write(print_args(args) + "\n")
+            log_file.flush()
+            train_source(args)
 
     with open(os.path.join(args.output_dir_src, "log_test.txt"), "w", encoding="utf-8") as test_log:
         args.out_file = test_log

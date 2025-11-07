@@ -4,7 +4,8 @@ from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
 import torch
-from PIL import Image
+from PIL import Image, ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
@@ -139,7 +140,14 @@ class DomainImageDataset(Dataset):
 
     def __getitem__(self, index: int):
         path = self.files[index]
-        image = Image.open(path).convert("RGB")
+        try:
+            # chiude il file handle al termine
+            with Image.open(path) as img:
+                image = img.convert("RGB")
+        except Exception as e:
+            # aiuta a capire *quale* file ha causato la caduta del worker
+            print(f"[Dataset] Error reading: {path} -> {e}")
+            raise
         if self.transform:
             image = self.transform(image)
         target = self.targets[index]
@@ -230,32 +238,32 @@ def create_target_loaders(
         return_index=True,
     )
 
+    # kwargs comuni per tutti i DataLoader del target
+    loader_kwargs = {
+        "batch_size": batch_size,
+        "num_workers": num_workers,
+        "pin_memory": pin_memory,
+        "persistent_workers": False,  # più stabile su Windows
+        "timeout": 60,                # fail veloce se un worker si blocca
+        "drop_last": False,
+    }
+    if num_workers > 0:
+        loader_kwargs["prefetch_factor"] = 1  # riduce pressione su disco/handle
+
     return {
         "target": DataLoader(
             target_train,
-            batch_size=batch_size,
             shuffle=True,
-            drop_last=False,
-            num_workers=num_workers,
-            pin_memory=pin_memory,
-            persistent_workers=num_workers > 0,
+            **loader_kwargs,
         ),
         "target_te": DataLoader(
             target_eval,
-            batch_size=batch_size * 3,
             shuffle=False,
-            drop_last=False,
-            num_workers=num_workers,
-            pin_memory=pin_memory,
-            persistent_workers=num_workers > 0,
+            **loader_kwargs,
         ),
         "test": DataLoader(
             target_test,
-            batch_size=batch_size * 3,
             shuffle=False,
-            drop_last=False,
-            num_workers=num_workers,
-            pin_memory=pin_memory,
-            persistent_workers=num_workers > 0,
+            **loader_kwargs,
         ),
     }

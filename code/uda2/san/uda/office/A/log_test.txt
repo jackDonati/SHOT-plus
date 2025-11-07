@@ -1,4 +1,4 @@
 
-Task: AD, Accuracy = 80.92%
+Task: AD, Accuracy = 81.12%
 
 Task: AW, Accuracy = 73.08%

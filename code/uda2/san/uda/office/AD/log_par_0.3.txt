@@ -2,8 +2,8 @@
 gpu_id:0
 s:0
 t:1
-max_epoch:15
-interval:15
+max_epoch:10
+interval:10
 batch_size:64
 worker:2
 dset:office
@@ -36,4 +36,13 @@ name:AD
 output_dir:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda2\san\uda\office\AD
 savename:par_0.3
 
-Accuracy = 81.12% -> 90.36%
+
+Accuracy = 80.92% -> 90.56%
+
+Task: AD, Iter:8/80; Accuracy = 83.94%
+
+Accuracy = 83.94% -> 90.76%
+
+Task: AD, Iter:16/80; Accuracy = 86.35%
+
+Accuracy = 86.35% -> 90.76%

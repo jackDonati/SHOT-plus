@@ -1,0 +1,88 @@
+==========================================
+gpu_id:0
+s:0
+t:2
+max_epoch:15
+interval:15
+batch_size:64
+worker:2
+dset:office
+lr:0.01
+net:resnet50
+seed:2020
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+ssl:0.0
+issave:True
+class_num:31
+source_domain:amazon
+name_src:A
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda2\san\uda\office\A
+target_domain:webcam
+name:AW
+output_dir:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda2\san\uda\office\AW
+savename:par_0.3
+
+
+Accuracy = 73.08% -> 83.40%
+
+Task: AW, Iter:13/195; Accuracy = 82.77%
+
+Accuracy = 82.77% -> 86.79%
+
+Task: AW, Iter:26/195; Accuracy = 87.17%
+
+Accuracy = 87.17% -> 87.17%
+
+Task: AW, Iter:39/195; Accuracy = 88.18%
+
+Accuracy = 88.18% -> 87.80%
+
+Task: AW, Iter:52/195; Accuracy = 88.30%
+
+Accuracy = 88.30% -> 87.55%
+
+Task: AW, Iter:65/195; Accuracy = 88.30%
+
+Accuracy = 88.30% -> 88.05%
+
+Task: AW, Iter:78/195; Accuracy = 88.05%
+
+Accuracy = 88.05% -> 88.30%
+
+Task: AW, Iter:91/195; Accuracy = 88.05%
+
+Accuracy = 88.05% -> 88.30%
+
+Task: AW, Iter:104/195; Accuracy = 88.43%
+
+Accuracy = 88.43% -> 88.18%
+
+Task: AW, Iter:117/195; Accuracy = 88.43%
+
+Accuracy = 88.43% -> 88.30%
+
+Task: AW, Iter:130/195; Accuracy = 88.55%
+
+Accuracy = 88.55% -> 88.30%
+
+Task: AW, Iter:143/195; Accuracy = 88.81%
+
+Accuracy = 88.81% -> 88.43%
+
+Task: AW, Iter:156/195; Accuracy = 88.55%
+
+Accuracy = 88.55% -> 88.30%

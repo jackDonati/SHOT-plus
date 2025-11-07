@@ -225,6 +225,14 @@ def train_target_rot(args, device: torch.device):
 
 def train_target(args):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.backends.cudnn.benchmark = True
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    try:
+        torch.set_float32_matmul_precision("high")
+    except Exception:
+        pass
+
     loaders = create_target_loaders(
         data_root=args.data_root,
         dataset_name=args.dset,
@@ -255,7 +263,14 @@ def train_target(args):
         type=args.layer,
     ).to(device)
 
+    # SPEED: layout canali per conv2d
+    netF = netF.to(memory_format=torch.channels_last)
+    netB = netB.to(memory_format=torch.channels_last)
+
     if args.ssl != 0.0:
+        # la netR viene addestrata per riconoscere la rotazione sul target domain congelando il backbone,
+        # questo viene fatto prima dell'adattamento vero e proprio,
+        # poi quando faccio adattamento viene ancora aggiornata insieme a netF e netB
         netR_state, _ = train_target_rot(args, device)
         netR = feat_classifier(
             class_num=4,
@@ -292,9 +307,12 @@ def train_target(args):
 
     optimizer = optim.SGD(param_group)
     optimizer = op_copy(optimizer)
+    # SPEED: Mixed Precision (AMP)
+    scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
 
     n_batches_per_epoch = len(loaders["target"])
     max_iter = args.max_epoch * n_batches_per_epoch
+    # ogni interval_iter iterazioni faccio il test
     interval_iter = max(1, max_iter // max(1, args.interval))
     iter_num = 0
 
@@ -311,6 +329,7 @@ def train_target(args):
             batch = next(target_iter)
 
         inputs, _, tar_idx = _to_device(batch, device)
+        inputs = inputs.to(memory_format=torch.channels_last)
         tar_idx = torch.as_tensor(tar_idx, device=device, dtype=torch.long)
         if inputs.size(0) == 1:
             continue
@@ -327,17 +346,19 @@ def train_target(args):
         iter_num += 1
         lr_scheduler(optimizer, iter_num=iter_num, max_iter=max_iter)
 
-        features = netB(netF(inputs))
-        outputs = netC(features)
+        with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
+            features = netB(netF(inputs))
+            outputs = netC(features)
 
+        total_loss = torch.zeros(1, device=device, dtype=outputs.dtype)
         if args.cls_par > 0 and mem_label is not None:
             pred = mem_label.index_select(0, tar_idx)
-            classifier_loss = nn.CrossEntropyLoss()(outputs, pred) * args.cls_par
+            ce = nn.CrossEntropyLoss()(outputs, pred) * args.cls_par
             # With VISDA-C, warm-up the classifier loss
             if iter_num < interval_iter and args.dset == "VISDA-C":
-                classifier_loss *= 0.0
-        else:
-            classifier_loss = torch.zeros(1, device=device)
+                ce = ce * 0.0
+            total_loss = total_loss + ce
+        # altrimenti total_loss resta 0
 
         if args.ent:
             softmax_out = torch.softmax(outputs, dim=1)
@@ -346,23 +367,25 @@ def train_target(args):
                 msoftmax = softmax_out.mean(dim=0)
                 gentropy_loss = torch.sum(-msoftmax * torch.log(msoftmax + args.epsilon))
                 entropy_loss -= gentropy_loss
-            classifier_loss = classifier_loss + args.ent_par * entropy_loss
+            total_loss = total_loss + args.ent_par * entropy_loss
 
-        classifier_loss.backward()
-
+        # SSL (rotazione) opzionale
         if netR is not None:
             rot_labels = np.random.randint(0, 4, len(inputs))
             rot_inputs = rotate_batch_with_labels(inputs, rot_labels)
             rot_labels_tensor = torch.from_numpy(rot_labels).to(device=device, dtype=torch.long, non_blocking=True)
 
-            with torch.no_grad():
-                features_detached = netB(netF(inputs)).detach()
-            rot_features = netB(netF(rot_inputs))
-            rot_outputs = netR(torch.cat((features_detached, rot_features), dim=1))
-            rotation_loss = args.ssl * nn.CrossEntropyLoss()(rot_outputs, rot_labels_tensor)
-            rotation_loss.backward()
+            with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
+                with torch.no_grad():
+                    features_detached = netB(netF(inputs)).detach()
+                rot_features = netB(netF(rot_inputs))
+                rot_outputs = netR(torch.cat((features_detached, rot_features), dim=1))
+                rotation_loss = args.ssl * nn.CrossEntropyLoss()(rot_outputs, rot_labels_tensor)
+                total_loss = total_loss + rotation_loss
 
-        optimizer.step()
+        scaler.scale(total_loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
 
         # --- tqdm: aggiorna la progress bar per ogni iterazione
         cur_epoch = 1 + (iter_num - 1) // n_batches_per_epoch
@@ -370,7 +393,7 @@ def train_target(args):
         pbar.set_postfix({
             "epoch": f"{cur_epoch}/{args.max_epoch}",
             "batch": f"{cur_batch}/{n_batches_per_epoch}",
-            "loss": f"{classifier_loss.item():.4f}",
+            "loss": f"{total_loss.item():.4f}",
             "lr": f"{optimizer.param_groups[0]['lr']:.2e}",
         })
         pbar.update(1)
@@ -380,10 +403,10 @@ def train_target(args):
             netB.eval()
             if args.dset == "VISDA-C":
                 acc, acc_list = cal_acc(loaders["test"], netF, netB, netC, device, True)
-                log_str = f"Task: {args.name}, Iter:{iter_num}/{max_iter}; Accuracy = {acc:.2f}%\n{acc_list}"
+                log_str = f"\nTask: {args.name}, Iter:{iter_num}/{max_iter}; Accuracy = {acc:.2f}%\n{acc_list}"
             else:
                 acc, _ = cal_acc(loaders["test"], netF, netB, netC, device, False)
-                log_str = f"Task: {args.name}, Iter:{iter_num}/{max_iter}; Accuracy = {acc:.2f}%"
+                log_str = f"\nTask: {args.name}, Iter:{iter_num}/{max_iter}; Accuracy = {acc:.2f}%"
             print(log_str + "\n")
             args.out_file.write(log_str + "\n")
             args.out_file.flush()
@@ -470,8 +493,9 @@ def parse_args():
     parser.add_argument("--gpu_id", type=str, nargs="?", default="0", help="device id to run")
     parser.add_argument("--s", type=int, default=0, help="source")
     parser.add_argument("--t", type=int, default=1, help="target")
-    parser.add_argument("--max_epoch", type=int, default=15, help="max iterations")
-    parser.add_argument("--interval", type=int, default=15)
+    parser.add_argument("--max_epoch", type=int, default=10, help="max iterations")
+    # faccio il test dutante l'adattamento --interval volte
+    parser.add_argument("--interval", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64, help="batch_size")
     parser.add_argument("--worker", type=int, default=2, help="number of workers")
     parser.add_argument("--dset", type=str, default="office", choices=["VISDA-C", "office", "office-home"])
