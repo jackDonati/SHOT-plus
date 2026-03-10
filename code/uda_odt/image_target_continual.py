@@ -27,7 +27,7 @@ from rotation import rotate_batch_with_labels
 
 LR_GAMMA = 10.0
 LR_POWER = 0.75
-MODEL_NAME = ""
+MODEL_NAME = "ResNet18_"
 
 
 def set_seed(seed: int) -> None:
@@ -72,7 +72,7 @@ def _to_device(batch, device: torch.device):
 
 
 def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) -> Tuple[float, float]:
-    # forza eval durante il test (BN/Dropout in modalità valutazione)
+    # force eval during test (BN/Dropout in evaluation mode)
     wasF, wasB, wasC = netF.training, netB.training, netC.training
     netF.eval(); netB.eval(); netC.eval()
     start_test = True
@@ -92,7 +92,7 @@ def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) 
         if wasF: netF.train()
         if wasB: netB.train()
         if wasC: netC.train()
-        
+
     probabilities = torch.softmax(all_output, dim=1)
     _, predict = torch.max(probabilities, 1)
     accuracy = torch.sum(predict.float() == all_label).item() / float(all_label.size(0))
@@ -402,7 +402,7 @@ def _records_from_batch(
     records: List[SampleRecord] = []
     inputs_cpu = inputs.detach().cpu()
     for idx in range(inputs_cpu.size(0)):
-        tensor = inputs_cpu[idx].contiguous()  # 3D [C,H,W], lascialo così
+        tensor = inputs_cpu[idx].contiguous()  # 3D [C,H,W], 
         records.append(
             SampleRecord(
                 image=tensor,
@@ -416,7 +416,6 @@ def _records_from_batch(
 
 def _tensor_dataset_from_records(records: List[SampleRecord]) -> TensorDataset:
     images = torch.stack([rec.image for rec in records], dim=0)
-    # ora 'images' è 4D [N,C,H,W]; opzionale ma sicuro:
     images = images.to(memory_format=torch.channels_last)
     labels = torch.tensor([rec.pseudo_label for rec in records], dtype=torch.long)
     return TensorDataset(images, labels)
@@ -430,29 +429,41 @@ def _run_inference(
     device: torch.device,
     batch_size: int,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    dataset = TensorDataset(
-        torch.stack([rec.image for rec in records], dim=0),
-        torch.zeros(len(records), dtype=torch.long),
-    )
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, drop_last=False)
+    images = torch.stack([rec.image for rec in records], dim=0)  # CPU [N,C,H,W]
+    N = images.size(0)
+    rem = N % batch_size
+    if rem != 0:
+        pad = batch_size - rem
+        pad_imgs = torch.zeros((pad, *images.shape[1:]), dtype=images.dtype)
+        images = torch.cat([images, pad_imgs], dim=0)
+    dataset = TensorDataset(images, torch.zeros(images.size(0), dtype=torch.long))
+    # fixed_batch
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, drop_last=True,
+                        pin_memory=(device.type == "cuda"))
     feats: List[torch.Tensor] = []
     outputs: List[torch.Tensor] = []
 
     was_training = netF.training
     netF.eval()
     netB.eval()
-    with torch.no_grad():
-        for inputs, _ in loader:
-            inputs = inputs.to(device=device, non_blocking=True).to(memory_format=torch.channels_last)
-            features = netB(netF(inputs))
-            logits = netC(features)
-            feats.append(features.float().cpu())
-            outputs.append(logits.float().cpu())
-    if was_training:
-        netF.train()
-        netB.train()
-    return torch.cat(feats, dim=0), torch.cat(outputs, dim=0)
-
+    # cuDNN: no benchmark 
+    old_bench = torch.backends.cudnn.benchmark
+    torch.backends.cudnn.benchmark = False
+    try:
+        with torch.no_grad(), torch.amp.autocast("cuda", enabled=(device.type=="cuda")):
+            for inputs, _ in loader:
+                inputs = inputs.to(device=device, non_blocking=True).to(memory_format=torch.channels_last)
+                features = netB(netF(inputs))
+                logits = netC(features)
+                feats.append(features.float().cpu())
+                outputs.append(logits.float().cpu())
+    finally:
+       torch.backends.cudnn.benchmark = old_bench
+       if was_training:
+           netF.train(); netB.train()
+    feats = torch.cat(feats, dim=0)[:N]
+    outputs = torch.cat(outputs, dim=0)[:N]
+    return feats, outputs
 
 def assign_pseudo_labels(
     records: List[SampleRecord],
@@ -623,7 +634,7 @@ def continual_adaptation(args, device: torch.device) -> None:
 
     if args.ssl != 0.0:
         rot_name = f"{args.sequence_token}_rot"
-        # qui la netR viene allenata sull'intero primo dominio target della sequenza, stiamo violando il protocollo CL
+        # ssl is violating CL protocol, skip 
         rot_state, _ = train_target_rot(args, streams[0].name, rot_name, device)
         netR = feat_classifier(
             class_num=4,
@@ -818,20 +829,21 @@ def print_args(args) -> str:
 def parse_args():
     parser = argparse.ArgumentParser(description="Continual SHOT++ Target Adaptation (Torch 2)")
     parser.add_argument("--gpu_id", type=str, nargs="?", default="0", help="device id to run")
-    parser.add_argument("--s", type=int, default=0, help="source domain index")
+    parser.add_argument("--s", type=int, default=3, help="source domain index")
     parser.add_argument(
         "--t",
         type=int,
         nargs="+",
-        default=[1,2],
+        default=[2,1,0],
         help="sequence of target domain indices (space separated)",
     )
     parser.add_argument("--max_epoch", type=int, default=2, help="epochs per continual batch")
     parser.add_argument("--batch_size", type=int, default=32, help="inner mini batch size")
     parser.add_argument("--worker", type=int, default=2, help="number of dataloader workers")
-    parser.add_argument("--dset", type=str, default="office", choices=["VISDA-C", "office", "office-home"])
+    parser.add_argument("--dset", type=str, default="office-home", choices=["VISDA-C", "office", "office-home"])
     parser.add_argument("--lr", type=float, default=1e-2, help="learning rate")
-    parser.add_argument("--net", type=str, default="resnet50", help="vgg16, resnet18, resnet50")
+    parser.add_argument("--net", type=str, default="resnet18", help="vgg16, resnet18, resnet50")
+    # TODO: attention, the results are not totally reproducible even with a fixed seed due to some non-deterministic operations
     parser.add_argument("--seed", type=int, default=2020, help="random seed")
     parser.add_argument("--gent", type=bool, default=True)
     parser.add_argument("--ent", type=bool, default=True)
@@ -932,7 +944,7 @@ def main() -> None:
     args.output_dir_seq = target_output_base / args.da / args.dset / f"continual_{sequence_token}"
     args.output_dir_seq.mkdir(parents=True, exist_ok=True)
 
-    args.savename = f"par_{args.cls_par}_cb{args.class_buffer_size}_bs{args.continual_batch_size}"
+    args.savename = f"par_{args.cls_par}_cb{args.class_buffer_size}_bs{args.continual_batch_size}_epoch{args.max_epoch}"
     if args.ssl > 0:
         args.savename += f"_ssl_{args.ssl}"
     if args.train_split is not None:

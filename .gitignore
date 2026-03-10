@@ -1,3 +1,7 @@
 code/data/office/office31/
+code/data/office-caltech/office_caltech_10/
+code/data/office-home/OfficeHomeDataset*
+code/data/VISDA-C/visda-c/
 *.jpg
 *.pt
+*.png

@@ -141,11 +141,9 @@ class DomainImageDataset(Dataset):
     def __getitem__(self, index: int):
         path = self.files[index]
         try:
-            # chiude il file handle al termine
             with Image.open(path) as img:
                 image = img.convert("RGB")
         except Exception as e:
-            # aiuta a capire *quale* file ha causato la caduta del worker
             print(f"[Dataset] Error reading: {path} -> {e}")
             raise
         if self.transform:
@@ -238,18 +236,16 @@ def create_target_loaders(
         return_index=True,
     )
 
-    # kwargs comuni per tutti i DataLoader del target
     loader_kwargs = {
         "batch_size": batch_size,
         "num_workers": num_workers,
         "pin_memory": pin_memory,
-        "persistent_workers": False,  # più stabile su Windows
-        "timeout": 60,                # fail veloce se un worker si blocca
+        "persistent_workers": False, 
+        "timeout": 60,                
         "drop_last": False,
     }
     if num_workers > 0:
-        loader_kwargs["prefetch_factor"] = 1  # riduce pressione su disco/handle
-
+        loader_kwargs["prefetch_factor"] = 1  
     return {
         "target": DataLoader(
             target_train,

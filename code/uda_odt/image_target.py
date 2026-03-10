@@ -263,14 +263,10 @@ def train_target(args):
         type=args.layer,
     ).to(device)
 
-    # SPEED: layout canali per conv2d
     netF = netF.to(memory_format=torch.channels_last)
     netB = netB.to(memory_format=torch.channels_last)
 
     if args.ssl != 0.0:
-        # la netR viene addestrata per riconoscere la rotazione sul target domain congelando il backbone,
-        # questo viene fatto prima dell'adattamento vero e proprio,
-        # poi quando faccio adattamento viene ancora aggiornata insieme a netF e netB
         netR_state, _ = train_target_rot(args, device)
         netR = feat_classifier(
             class_num=4,
@@ -312,7 +308,7 @@ def train_target(args):
 
     n_batches_per_epoch = len(loaders["target"])
     max_iter = args.max_epoch * n_batches_per_epoch
-    # ogni interval_iter iterazioni faccio il test
+   
     interval_iter = max(1, max_iter // max(1, args.interval))
     iter_num = 0
 
@@ -334,7 +330,6 @@ def train_target(args):
         if inputs.size(0) == 1:
             continue
 
-        # se max_epoch è uguale interval_iter allora riassegni i label ad ogni epoca
         if iter_num % interval_iter == 0 and args.cls_par > 0:
             netF.eval()
             netB.eval()
@@ -358,7 +353,6 @@ def train_target(args):
             if iter_num < interval_iter and args.dset == "VISDA-C":
                 ce = ce * 0.0
             total_loss = total_loss + ce
-        # altrimenti total_loss resta 0
 
         if args.ent:
             softmax_out = torch.softmax(outputs, dim=1)
@@ -369,7 +363,7 @@ def train_target(args):
                 entropy_loss -= gentropy_loss
             total_loss = total_loss + args.ent_par * entropy_loss
 
-        # SSL (rotazione) opzionale
+        # SSL 
         if netR is not None:
             rot_labels = np.random.randint(0, 4, len(inputs))
             rot_inputs = rotate_batch_with_labels(inputs, rot_labels)
@@ -387,7 +381,6 @@ def train_target(args):
         scaler.step(optimizer)
         scaler.update()
 
-        # --- tqdm: aggiorna la progress bar per ogni iterazione
         cur_epoch = 1 + (iter_num - 1) // n_batches_per_epoch
         cur_batch = 1 + (iter_num - 1) % n_batches_per_epoch
         pbar.set_postfix({
@@ -494,7 +487,6 @@ def parse_args():
     parser.add_argument("--s", type=int, default=0, help="source")
     parser.add_argument("--t", type=int, default=1, help="target")
     parser.add_argument("--max_epoch", type=int, default=10, help="max iterations")
-    # faccio il test dutante l'adattamento --interval volte
     parser.add_argument("--interval", type=int, default=10)
     parser.add_argument("--batch_size", type=int, default=64, help="batch_size")
     parser.add_argument("--worker", type=int, default=2, help="number of workers")

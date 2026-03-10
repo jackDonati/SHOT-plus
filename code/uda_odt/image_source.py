@@ -20,8 +20,8 @@ from network import ResBase, VGGBase, feat_bottleneck, feat_classifier
 TRAIN_SPLIT = 0.9
 LR_GAMMA = 10.0
 LR_POWER = 0.75
-MODEL_NAME = ""
-TRAIN_AGAIN = False  # <--- added flag to control retraining
+MODEL_NAME = "ResNet18_"
+TRAIN_AGAIN = True  # <--- added flag to control retraining
 
 
 def set_seed(seed: int) -> None:
@@ -119,9 +119,9 @@ def train_source(args):
     netC = feat_classifier(class_num=args.class_num, bottleneck_dim=args.bottleneck, type=args.layer).to(device)
 
      #### added
-    torch.backends.cudnn.benchmark = True       # <— disabilita tuning lento del 1° batch
+    torch.backends.cudnn.benchmark = True     
 
-    # (B) TF32 su Ampere (RTX 3050): accelera le conv/matmul in FP32
+    # (B) TF32 Ampere (RTX 3050)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     try:
@@ -129,14 +129,14 @@ def train_source(args):
     except Exception:
         pass
 
-    # c) channels_last (ottimizza layout memoria per conv2d)
+    # c) channels_last 
     netF = netF.to(memory_format=torch.channels_last)
     netB = netB.to(memory_format=torch.channels_last)
     netC = netC.to(memory_format=torch.channels_last)
 
     # (C) Mixed Precision (AMP) + GradScaler
     scaler = torch.amp.GradScaler('cuda',enabled=(torch.cuda.is_available()))
-    #### fine added
+    #### 
 
    
     best_netF = netF.state_dict()
@@ -184,7 +184,6 @@ def train_source(args):
         iter_num += 1
         optimizer = lr_scheduler(optimizer, iter_num=iter_num, max_iter=max_iter)
 
-        # sposta input su GPU e imposta il layout channels_last
         inputs_source = inputs_source.to(device, non_blocking=True).to(memory_format=torch.channels_last)
         labels_source = labels_source.to(device, non_blocking=True)
 
@@ -198,7 +197,7 @@ def train_source(args):
                 num_classes=args.class_num, epsilon=args.smooth
             )(outputs_source, labels_source)
 
-        # backward + step con GradScaler
+        # backward + step w/ GradScaler
         scaler.scale(classifier_loss).backward()
         scaler.step(optimizer)
         scaler.update()
@@ -303,14 +302,16 @@ def print_args(args) -> str:
 def parse_args():
     parser = argparse.ArgumentParser(description="SHOT++ (Torch 2 refresh)")
     parser.add_argument("--gpu_id", type=str, nargs="?", default="0", help="device id to run")
-    parser.add_argument("--s", type=int, default=0, help="source index")
+    parser.add_argument("--s", type=int, default=3, help="source index")
+    # to ignore
     parser.add_argument("--t", type=int, default=1, help="target index")
+
     parser.add_argument("--max_epoch", type=int, default=20, help="epochs")
-    parser.add_argument("--batch_size", type=int, default=64, help="mini-batch size")
+    parser.add_argument("--batch_size", type=int, default=32, help="mini-batch size")
     parser.add_argument("--worker", type=int, default=2, help="number of workers")
-    parser.add_argument("--dset", type=str, default="office", choices=["VISDA-C", "office", "office-home"])
+    parser.add_argument("--dset", type=str, default="office-home", choices=["VISDA-C", "office", "office-home"])
     parser.add_argument("--lr", type=float, default=1e-2, help="learning rate")
-    parser.add_argument("--net", type=str, default="resnet50", help="vgg16, resnet18, resnet34, resnet50, resnet101")
+    parser.add_argument("--net", type=str, default="resnet18", help="vgg16, resnet18, resnet34, resnet50, resnet101")
     parser.add_argument("--seed", type=int, default=2020, help="random seed")
     parser.add_argument("--bottleneck", type=int, default=256)
     parser.add_argument("--epsilon", type=float, default=1e-5)

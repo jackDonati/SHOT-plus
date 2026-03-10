@@ -1,0 +1,32 @@
+==========================================
+gpu_id:0
+s:3
+t:1
+max_epoch:20
+batch_size:32
+worker:2
+dset:office-home
+lr:0.01
+net:resnet18
+seed:2020
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+class_num:65
+name_src:R
+output_dir_src:san\uda\office-home\R
+
+Task: R, Iter:246/2460; Accuracy = 81.42%
+Task: R, Iter:492/2460; Accuracy = 81.88%
+Task: R, Iter:738/2460; Accuracy = 81.88%
+Task: R, Iter:984/2460; Accuracy = 81.88%
+Task: R, Iter:1230/2460; Accuracy = 83.26%
+Task: R, Iter:1476/2460; Accuracy = 82.34%
+Task: R, Iter:1722/2460; Accuracy = 82.80%
+Task: R, Iter:1968/2460; Accuracy = 81.42%
+Task: R, Iter:2214/2460; Accuracy = 81.65%
+Task: R, Iter:2460/2460; Accuracy = 81.65%
