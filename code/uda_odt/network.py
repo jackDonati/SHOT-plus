@@ -8,9 +8,15 @@ import torch.nn as nn
 from torch.nn.utils import weight_norm
 from torchvision import models
 
+try:
+    import timm
+except ImportError:
+    timm = None
+
 __all__ = [
     "ResBase",
     "VGGBase",
+    "MobileViTv2Base",
     "feat_bottleneck",
     "feat_classifier",
     "BackboneFactory",
@@ -48,6 +54,11 @@ _VGG_BUILDERS: Dict[str, Tuple[Callable, object]] = {
     "vgg13bn": (models.vgg13_bn, getattr(models, "VGG13_BN_Weights").IMAGENET1K_V1),
     "vgg16bn": (models.vgg16_bn, getattr(models, "VGG16_BN_Weights").IMAGENET1K_V1),
     "vgg19bn": (models.vgg19_bn, getattr(models, "VGG19_BN_Weights").IMAGENET1K_V1),
+}
+
+_MOBILEVITV2_BUILDERS: Dict[str, Tuple[str, int]] = {
+    "mobilevitv2_175": ("mobilevitv2_175.cvnets_in1k", 896),
+    "mobilevitv2_200": ("mobilevitv2_200.cvnets_in1k", 1024),
 }
 
 
@@ -101,6 +112,34 @@ class VGGBase(nn.Module):
         x = self.features(x)
         x = torch.flatten(x, 1)
         x = self.classifier(x)
+        return x
+    
+
+
+class MobileViTv2Base(nn.Module):
+    """MobileViT-v2 backbone from timm returning feature embeddings."""
+
+    def __init__(self, model_name: str = "mobilevitv2_175") -> None:
+        super().__init__()
+        if model_name not in _MOBILEVITV2_BUILDERS:
+            raise ValueError(f"Unsupported MobileViT-v2 variant '{model_name}'.")
+        if timm is None:
+            raise ImportError(
+                "MobileViT-v2 requires `timm`. Install it with `pip install timm`."
+            )
+
+        timm_name, feat_dim = _MOBILEVITV2_BUILDERS[model_name]
+        self.backbone = timm.create_model(
+            timm_name,
+            pretrained=True,
+            num_classes=0,
+        )
+        self.in_features = feat_dim
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.backbone(x)
+        if x.ndim > 2:
+            x = torch.flatten(x, 1)
         return x
 
 
@@ -161,4 +200,6 @@ class BackboneFactory:
             return ResBase(self.backbone_name)
         if self.backbone_name.startswith("vgg"):
             return VGGBase(self.backbone_name)
+        if self.backbone_name.startswith("mobilevit"):
+            return MobileViTv2Base(self.backbone_name)
         raise ValueError(f"Unsupported backbone '{self.backbone_name}'.")

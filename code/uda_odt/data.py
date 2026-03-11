@@ -5,9 +5,10 @@ from typing import Dict, List, Sequence, Tuple
 
 import torch
 from PIL import Image, ImageFile
-ImageFile.LOAD_TRUNCATED_IMAGES = True
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 __all__ = [
     "DomainImageDataset",
@@ -64,7 +65,7 @@ def resolve_domain_path(data_root: Path, dataset_name: str, domain: str) -> Path
                 return subdir / "images"
             return subdir
     raise FileNotFoundError(f"Unable to locate dataset directory for domain '{domain}' under {base}")
-    
+
 
 def _iter_image_files(root: Path) -> List[Path]:
     files: List[Path] = []
@@ -143,8 +144,8 @@ class DomainImageDataset(Dataset):
         try:
             with Image.open(path) as img:
                 image = img.convert("RGB")
-        except Exception as e:
-            print(f"[Dataset] Error reading: {path} -> {e}")
+        except Exception as exc:
+            print(f"[Dataset] Error reading: {path} -> {exc}")
             raise
         if self.transform:
             image = self.transform(image)
@@ -240,12 +241,13 @@ def create_target_loaders(
         "batch_size": batch_size,
         "num_workers": num_workers,
         "pin_memory": pin_memory,
-        "persistent_workers": False, 
-        "timeout": 60,                
+        "persistent_workers": False,
+        "timeout": 60,
         "drop_last": False,
     }
     if num_workers > 0:
-        loader_kwargs["prefetch_factor"] = 1  
+        loader_kwargs["prefetch_factor"] = 1
+
     return {
         "target": DataLoader(
             target_train,

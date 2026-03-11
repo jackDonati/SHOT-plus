@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import argparse
@@ -14,36 +13,64 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
+from PIL import Image
 from scipy.spatial.distance import cdist
 from sklearn.metrics import confusion_matrix
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import DataLoader, Dataset, TensorDataset
 from tqdm import tqdm
 
-from data import DomainImageDataset, build_transforms, collect_domain_files, create_target_loaders
+from data import DomainImageDataset, build_transforms, collect_domain_files
 from loss import entropy
-from network import ResBase, VGGBase, feat_bottleneck, feat_classifier
-from rotation import rotate_batch_with_labels
+from network import ResBase, VGGBase, MobileViTv2Base, feat_bottleneck, feat_classifier
 
 
 LR_GAMMA = 10.0
 LR_POWER = 0.75
-MODEL_NAME = "ResNet18_"
 
 
-def set_seed(seed: int) -> None:
+def str2bool(value: str | bool) -> bool:
+    if isinstance(value, bool):
+        return value
+    lowered = value.strip().lower()
+    if lowered in {"1", "true", "t", "yes", "y", "on"}:
+        return True
+    if lowered in {"0", "false", "f", "no", "n", "off"}:
+        return False
+    raise argparse.ArgumentTypeError(f"Cannot interpret '{value}' as a boolean value.")
+
+
+def compose_seed(base_seed: int, *values: int) -> int:
+    seed = int(base_seed) & 0xFFFFFFFF
+    for value in values:
+        seed = (seed * 1664525 + 1013904223 + int(value)) & 0xFFFFFFFF
+    return seed
+
+
+def seed_random_generators(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    torch.backends.cudnn.deterministic = False
-    torch.backends.cudnn.benchmark = True
+
+
+def set_seed(seed: int, deterministic: bool) -> None:
+    seed_random_generators(seed)
+    torch.backends.cudnn.deterministic = deterministic
+    torch.backends.cudnn.benchmark = not deterministic
+    torch.use_deterministic_algorithms(deterministic)
 
 
 def op_copy(optimizer: optim.Optimizer) -> optim.Optimizer:
     for param_group in optimizer.param_groups:
         param_group["lr0"] = param_group["lr"]
     return optimizer
+
+
+def reset_optimizer_lrs(optimizer: optim.Optimizer) -> None:
+    for param_group in optimizer.param_groups:
+        if "lr0" in param_group:
+            param_group["lr"] = param_group["lr0"]
 
 
 def lr_scheduler(
@@ -62,6 +89,33 @@ def lr_scheduler(
         param_group["nesterov"] = True
     return optimizer
 
+### ADDED
+
+def resolve_amp_dtype(halfp: str | None) -> torch.dtype | None:
+    if halfp is None:
+        return None
+    if halfp == "fp16":
+        return torch.float16
+    if halfp == "bf16":
+        return torch.bfloat16
+    raise ValueError(f"Unsupported AMP half precision mode: {halfp}")
+
+
+def amp_autocast(device: torch.device, *, enabled: bool, halfp: str | None):
+    amp_enabled = device.type == "cuda" and enabled
+    autocast_kwargs = {"enabled": amp_enabled}
+
+    amp_dtype = resolve_amp_dtype(halfp)
+    if amp_dtype is not None:
+        autocast_kwargs["dtype"] = amp_dtype
+
+    return torch.amp.autocast("cuda", **autocast_kwargs)
+
+
+def amp_grad_scaler(device: torch.device, *, enabled: bool, halfp: str | None):
+    use_scaler = device.type == "cuda" and enabled and halfp != "bf16"
+    return torch.amp.GradScaler("cuda", enabled=use_scaler)
+
 
 def _to_device(batch, device: torch.device):
     if len(batch) == 3:
@@ -72,9 +126,10 @@ def _to_device(batch, device: torch.device):
 
 
 def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) -> Tuple[float, float]:
-    # force eval during test (BN/Dropout in evaluation mode)
     wasF, wasB, wasC = netF.training, netB.training, netC.training
-    netF.eval(); netB.eval(); netC.eval()
+    netF.eval()
+    netB.eval()
+    netC.eval()
     start_test = True
     try:
         with torch.no_grad():
@@ -89,9 +144,12 @@ def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) 
                     all_output = torch.cat((all_output, outputs.float().cpu()), dim=0)
                     all_label = torch.cat((all_label, labels.float()), dim=0)
     finally:
-        if wasF: netF.train()
-        if wasB: netB.train()
-        if wasC: netC.train()
+        if wasF:
+            netF.train()
+        if wasB:
+            netB.train()
+        if wasC:
+            netC.train()
 
     probabilities = torch.softmax(all_output, dim=1)
     _, predict = torch.max(probabilities, 1)
@@ -109,131 +167,6 @@ def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) 
     return accuracy * 100, mean_ent
 
 
-def cal_acc_rot(loader, netF, netB, netR, device: torch.device) -> float:
-    start_test = True
-    with torch.no_grad():
-        for batch in loader:
-            inputs, _, _ = _to_device(batch, device)
-            rot_labels = np.random.randint(0, 4, len(inputs))
-            rot_inputs = rotate_batch_with_labels(inputs, rot_labels)
-            rot_labels_tensor = torch.from_numpy(rot_labels).to(device, non_blocking=True)
-
-            features = netB(netF(inputs))
-            rot_features = netB(netF(rot_inputs))
-            outputs = netR(torch.cat((features, rot_features), dim=1))
-
-            if start_test:
-                all_output = outputs.float().cpu()
-                all_label = rot_labels_tensor.float().cpu()
-                start_test = False
-            else:
-                all_output = torch.cat((all_output, outputs.float().cpu()), dim=0)
-                all_label = torch.cat((all_label, rot_labels_tensor.float().cpu()), dim=0)
-
-    _, predict = torch.max(all_output, 1)
-    accuracy = torch.sum(predict.float() == all_label).item() / float(all_label.size(0))
-    return accuracy * 100
-
-
-def train_target_rot(args, target_domain: str, log_name: str, device: torch.device):
-    loaders = create_target_loaders(
-        data_root=args.data_root,
-        dataset_name=args.dset,
-        source_domain=args.source_domain,
-        target_domain=target_domain,
-        batch_size=args.batch_size,
-        num_workers=args.worker,
-        pin_memory=device.type == "cuda",
-    )
-
-    if args.net.startswith("res"):
-        netF = ResBase(args.net).to(device)
-    elif args.net.startswith("vgg"):
-        netF = VGGBase(args.net).to(device)
-    else:
-        raise ValueError(f"Unsupported backbone {args.net}")
-
-    netB = feat_bottleneck(
-        feature_dim=netF.in_features,
-        bottleneck_dim=args.bottleneck,
-        type=args.classifier,
-    ).to(device)
-    netR = feat_classifier(
-        class_num=4,
-        bottleneck_dim=2 * args.bottleneck,
-        type="linear",
-    ).to(device)
-
-    netF.load_state_dict(torch.load(args.output_dir_src / f"{MODEL_NAME}source_F.pt", map_location=device))
-    netB.load_state_dict(torch.load(args.output_dir_src / f"{MODEL_NAME}source_B.pt", map_location=device))
-    netF.eval()
-    netB.eval()
-    for param in netF.parameters():
-        param.requires_grad = False
-    for param in netB.parameters():
-        param.requires_grad = False
-
-    optimizer = optim.SGD(netR.parameters(), lr=args.lr)
-    optimizer = op_copy(optimizer)
-
-    max_iter = args.max_epoch * len(loaders["target"])
-    interval_iter = max(1, max_iter // 10)
-    iter_num = 0
-    best_state = None
-    best_acc = 0.0
-
-    target_iter = iter(loaders["target"])
-    while iter_num < max_iter:
-        optimizer.zero_grad()
-        try:
-            batch = next(target_iter)
-        except StopIteration:
-            target_iter = iter(loaders["target"])
-            batch = next(target_iter)
-
-        inputs, _, _ = _to_device(batch, device)
-        if inputs.size(0) == 1:
-            continue
-
-        iter_num += 1
-        lr_scheduler(optimizer, iter_num=iter_num, max_iter=max_iter)
-
-        rot_labels = np.random.randint(0, 4, len(inputs))
-        rot_inputs = rotate_batch_with_labels(inputs, rot_labels)
-        rot_labels_tensor = torch.from_numpy(rot_labels).to(device=device, dtype=torch.long, non_blocking=True)
-
-        features = netB(netF(inputs))
-        rot_features = netB(netF(rot_inputs))
-        outputs = netR(torch.cat((features, rot_features), dim=1))
-
-        loss = nn.CrossEntropyLoss()(outputs, rot_labels_tensor)
-        loss.backward()
-        optimizer.step()
-
-        if iter_num % interval_iter == 0 or iter_num == max_iter:
-            netR.eval()
-            acc_rot = cal_acc_rot(loaders["target"], netF, netB, netR, device)
-            log_str = f"Task: {log_name}, Iter:{iter_num}/{max_iter}; Accuracy = {acc_rot:.2f}%"
-            print(log_str + "\n")
-            args.out_file.write(log_str + "\n")
-            args.out_file.flush()
-
-            if acc_rot > best_acc:
-                best_acc = acc_rot
-                best_state = netR.state_dict()
-
-            netR.train()
-
-    log_str = f"Best Accuracy = {best_acc:.2f}%"
-    print(log_str + "\n")
-    args.out_file.write(log_str + "\n")
-    args.out_file.flush()
-
-    if best_state is None:
-        best_state = netR.state_dict()
-    return best_state, best_acc
-
-
 def int_or_none(value: str | None) -> int | None:
     if value is None:
         return None
@@ -244,8 +177,22 @@ def int_or_none(value: str | None) -> int | None:
         return None
     return int(value)
 
+### ADDED
 
-# Deterministic (seeded) split so we can keep a held-out test slice whenever --train_split is provided.
+def half_precision_or_none(value: str | None) -> str | None:
+    if value is None:
+        return None
+    lowered = value.strip().lower()
+
+    if lowered == "none":
+        return None
+
+    if lowered in {"fp16", "bf16"}:
+        return lowered
+
+    raise argparse.ArgumentTypeError("--halfp must be one of: None, fp16, bf16")
+
+
 def _split_files(
     files: Sequence[Path],
     train_split: int | None,
@@ -272,10 +219,9 @@ def _split_files(
     return train_files, test_files
 
 
-# Metadata that travels with each sample as it moves from stream -> replay buffer.
 @dataclass(eq=False)
 class SampleRecord:
-    image: torch.Tensor
+    path: Path
     domain_pos: int
     index: int
     gt_label: int
@@ -284,7 +230,6 @@ class SampleRecord:
     confidence: float = 0.0
 
 
-# Fixed info per target domain in the continual sequence (train loader, test loader, counts, ...).
 @dataclass
 class DomainStream:
     name: str
@@ -296,7 +241,6 @@ class DomainStream:
     num_cont_batches: int
 
 
-# Replay buffer keeps independent slots per (domain, class) so replacement policies stay encapsulated.
 class ReplayBuffer:
     def __init__(self, num_domains: int, class_num: int, class_buffer_size: int, seed: int) -> None:
         self.class_buffer_size = max(0, class_buffer_size)
@@ -335,14 +279,6 @@ class ReplayBuffer:
             return []
         return self._rng.sample(records, amount)
 
-    def refresh_softmax(self, records: List[SampleRecord], softmax_list: torch.Tensor) -> None:
-        if not records:
-            return
-        assert softmax_list.size(0) == len(records)
-        for record, probs in zip(records, softmax_list):
-            record.softmax = probs.detach().cpu()
-            record.confidence = float(record.softmax.max().item())
-
     def drop_inconsistent(self) -> int:
         removed = 0
         for key, bucket in self._storage.items():
@@ -379,46 +315,82 @@ class ReplayBuffer:
                 for rec in candidates
                 if rec.softmax is not None and int(rec.softmax.argmax().item()) == rec.pseudo_label
             ]
-            # Highest-confidence, label-agreeing samples get priority (policy described in context.md).
             candidates.sort(key=lambda rec: rec.confidence, reverse=True)
             take: List[SampleRecord] = candidates[: self.class_buffer_size]
             remaining_slots = self.class_buffer_size - len(take)
             if remaining_slots > 0 and current_bucket:
-                taken_ids = {id(r) for r in take}
+                taken_ids = {id(record) for record in take}
                 fill_candidates = [
-                    rec for rec in current_bucket if id(rec) not in taken_ids and rec.softmax is not None      
+                    rec for rec in current_bucket if id(rec) not in taken_ids and rec.softmax is not None
                 ]
                 fill = self._rng_sample(fill_candidates, remaining_slots)
                 take.extend(fill)
             self._storage[bucket_key] = take
 
 
-def _records_from_batch(
-    inputs: torch.Tensor,
+class RecordImageDataset(Dataset):
+    def __init__(self, records: Sequence[SampleRecord], transform) -> None:
+        self.records = list(records)
+        self.transform = transform
+
+    def __len__(self) -> int:
+        return len(self.records)
+
+    def __getitem__(self, index: int):
+        record = self.records[index]
+        try:
+            with Image.open(record.path) as img:
+                image = img.convert("RGB")
+        except Exception as exc:
+            print(f"[ReplayDataset] Error reading: {record.path} -> {exc}")
+            raise
+        if self.transform is not None:
+            image = self.transform(image)
+        return image, record.pseudo_label
+
+
+def _records_from_indices(
     labels: torch.Tensor,
     indices: torch.Tensor,
     domain_pos: int,
+    train_dataset: DomainImageDataset,
 ) -> List[SampleRecord]:
     records: List[SampleRecord] = []
-    inputs_cpu = inputs.detach().cpu()
-    for idx in range(inputs_cpu.size(0)):
-        tensor = inputs_cpu[idx].contiguous()  # 3D [C,H,W], 
+    labels_list = labels.tolist()
+    indices_list = indices.tolist()
+    for label, index in zip(labels_list, indices_list):
         records.append(
             SampleRecord(
-                image=tensor,
+                path=train_dataset.files[int(index)],
                 domain_pos=domain_pos,
-                index=int(indices[idx]),
-                gt_label=int(labels[idx]),
+                index=int(index),
+                gt_label=int(label),
             )
         )
     return records
 
 
-def _tensor_dataset_from_records(records: List[SampleRecord]) -> TensorDataset:
-    images = torch.stack([rec.image for rec in records], dim=0)
-    images = images.to(memory_format=torch.channels_last)
-    labels = torch.tensor([rec.pseudo_label for rec in records], dtype=torch.long)
-    return TensorDataset(images, labels)
+def _build_record_loader(
+    records: Sequence[SampleRecord],
+    *,
+    transform,
+    batch_size: int,
+    shuffle: bool,
+    seed: int,
+    device: torch.device,
+    drop_last: bool,
+) -> DataLoader:
+    dataset = RecordImageDataset(records, transform=transform)
+    loader_generator = torch.Generator().manual_seed(seed)
+    return DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=shuffle,
+        drop_last=drop_last,
+        num_workers=0,
+        pin_memory=device.type == "cuda",
+        generator=loader_generator,
+    )
 
 
 def _run_inference(
@@ -428,29 +400,30 @@ def _run_inference(
     netC,
     device: torch.device,
     batch_size: int,
+    transform,
+    seed: int,
+    use_amp: bool,
+    halfp: str | None,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    images = torch.stack([rec.image for rec in records], dim=0)  # CPU [N,C,H,W]
-    N = images.size(0)
-    rem = N % batch_size
-    if rem != 0:
-        pad = batch_size - rem
-        pad_imgs = torch.zeros((pad, *images.shape[1:]), dtype=images.dtype)
-        images = torch.cat([images, pad_imgs], dim=0)
-    dataset = TensorDataset(images, torch.zeros(images.size(0), dtype=torch.long))
-    # fixed_batch
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, drop_last=True,
-                        pin_memory=(device.type == "cuda"))
+    loader = _build_record_loader(
+        records,
+        transform=transform,
+        batch_size=batch_size,
+        shuffle=False,
+        seed=seed,
+        device=device,
+        drop_last=False,
+    )
     feats: List[torch.Tensor] = []
     outputs: List[torch.Tensor] = []
 
-    was_training = netF.training
+    wasF, wasB = netF.training, netB.training
     netF.eval()
     netB.eval()
-    # cuDNN: no benchmark 
     old_bench = torch.backends.cudnn.benchmark
     torch.backends.cudnn.benchmark = False
     try:
-        with torch.no_grad(), torch.amp.autocast("cuda", enabled=(device.type=="cuda")):
+        with torch.no_grad(), amp_autocast(device, enabled=use_amp, halfp=halfp):
             for inputs, _ in loader:
                 inputs = inputs.to(device=device, non_blocking=True).to(memory_format=torch.channels_last)
                 features = netB(netF(inputs))
@@ -458,12 +431,14 @@ def _run_inference(
                 feats.append(features.float().cpu())
                 outputs.append(logits.float().cpu())
     finally:
-       torch.backends.cudnn.benchmark = old_bench
-       if was_training:
-           netF.train(); netB.train()
-    feats = torch.cat(feats, dim=0)[:N]
-    outputs = torch.cat(outputs, dim=0)[:N]
-    return feats, outputs
+        torch.backends.cudnn.benchmark = old_bench
+        if wasF:
+            netF.train()
+        if wasB:
+            netB.train()
+
+    return torch.cat(feats, dim=0), torch.cat(outputs, dim=0)
+
 
 def assign_pseudo_labels(
     records: List[SampleRecord],
@@ -476,7 +451,18 @@ def assign_pseudo_labels(
     if not records:
         return np.array([], dtype=np.int64)
 
-    all_fea, all_output = _run_inference(records, netF, netB, netC, device, args.batch_size)
+    all_fea, all_output = _run_inference(
+        records,
+        netF,
+        netB,
+        netC,
+        device,
+        args.inference_batch_size,
+        args.eval_transform,
+        compose_seed(args.seed, 41, len(records)),
+        args.amp,
+        args.halfp
+    )
     probabilities = torch.softmax(all_output, dim=1)
     _, predict = torch.max(probabilities, 1)
 
@@ -489,7 +475,6 @@ def assign_pseudo_labels(
     predict_np = predict.numpy()
     K = aff.shape[1]
 
-    # Same iterative refinement as SHOT: recompute prototypes and snap to closest class twice for stability.
     for _ in range(2):
         initc = aff.transpose().dot(all_fea_np)
         initc = initc / (1e-8 + aff.sum(axis=0)[:, None])
@@ -511,33 +496,52 @@ def refresh_soft_labels(
     netB,
     netC,
     device: torch.device,
-    batch_size: int,
+    args,
 ) -> None:
     if not records:
         return
-    _, logits = _run_inference(records, netF, netB, netC, device, batch_size)
+    _, logits = _run_inference(
+        records,
+        netF,
+        netB,
+        netC,
+        device,
+        args.inference_batch_size,
+        args.eval_transform,
+        compose_seed(args.seed, 53, len(records)),
+        args.amp,
+        args.halfp
+    )
     probs = torch.softmax(logits, dim=1)
     for record, prob in zip(records, probs):
         record.softmax = prob.cpu()
         record.confidence = float(record.softmax.max().item())
 
 
-def estimate_total_updates(
-    domains: Sequence[DomainStream],
+def estimate_domain_updates(
+    domain: DomainStream,
     args,
-    buffer_capacity: int,
+    available_records: int,
 ) -> int:
-    if not domains:
+    if args.max_epoch <= 0:
         return 1
-    total_batches = sum(domain.num_cont_batches for domain in domains)
-    if total_batches == 0:
-        return 1
-    replay_guess = args.replay if args.replay is not None else buffer_capacity
-    replay_guess = max(0, replay_guess)
-    ut_guess = max(1, args.continual_batch_size) + min(replay_guess, buffer_capacity)
-    ut_guess = max(ut_guess, args.continual_batch_size)
-    mini_batches = max(1, math.ceil(ut_guess / max(1, args.batch_size)))
-    return max(1, args.max_epoch * mini_batches * total_batches)
+    current_domain_capacity = args.class_num * args.class_buffer_size
+    replay_upper = available_records + current_domain_capacity
+    if args.replay is not None:
+        replay_upper = min(max(0, args.replay), replay_upper)
+    replay_upper = max(0, replay_upper)
+    ut_upper = max(1, args.continual_batch_size) + replay_upper
+    mini_batches = max(1, math.ceil(ut_upper / max(1, args.batch_size)))
+    return max(1, args.max_epoch * domain.num_cont_batches * mini_batches)
+
+
+def estimate_total_updates(domains: Sequence[DomainStream], args) -> int:
+    total = 0
+    per_domain_capacity = args.class_num * args.class_buffer_size
+    for domain in domains:
+        available_before_domain = domain.seq_pos * per_domain_capacity
+        total += estimate_domain_updates(domain, args, available_before_domain)
+    return max(1, total)
 
 
 def log_and_print(args, message: str) -> None:
@@ -551,7 +555,6 @@ def prepare_domain_streams(
     device: torch.device,
     domain_names: Sequence[str],
 ) -> List[DomainStream]:
-    train_transform, eval_transform = build_transforms()
     selected_domains = [args.source_domain] + [domain_names[idx] for idx in args.target_sequence]
     class_to_idx, files_by_domain = collect_domain_files(
         data_root=args.data_root,
@@ -559,6 +562,7 @@ def prepare_domain_streams(
         domains=selected_domains,
     )
 
+    loader_workers = 0 if args.deterministic else args.worker
     streams: List[DomainStream] = []
     for seq_pos, domain_index in enumerate(args.target_sequence):
         domain_name = domain_names[domain_index]
@@ -567,28 +571,24 @@ def prepare_domain_streams(
         train_dataset = DomainImageDataset(
             train_files,
             class_to_idx,
-            transform=train_transform,
+            transform=None,
             return_index=True,
         )
         test_dataset = DomainImageDataset(
             test_files,
             class_to_idx,
-            transform=eval_transform,
+            transform=args.eval_transform,
             return_index=True,
         )
-        # Stream this domain once by iterating over continual batches drawn from its (optional) train split.
-        loader_kwargs = {
-            "batch_size": args.batch_size,
-            "shuffle": False,
-            "drop_last": False,
-            "num_workers": args.worker,
-            "pin_memory": device.type == "cuda",
-            "persistent_workers": False,
-        }
-        if args.worker > 0:
-            loader_kwargs["prefetch_factor"] = 1
-            loader_kwargs["timeout"] = 60
-        test_loader = DataLoader(test_dataset, **loader_kwargs)
+        test_loader = DataLoader(
+            test_dataset,
+            batch_size=args.batch_size,
+            shuffle=False,
+            drop_last=False,
+            num_workers=loader_workers,
+            pin_memory=device.type == "cuda",
+            persistent_workers=False,
+        )
         if len(train_dataset) == 0:
             raise RuntimeError(f"Target domain '{domain_name}' has no samples for training.")
         num_cont_batches = max(1, math.ceil(len(train_dataset) / args.continual_batch_size))
@@ -606,15 +606,33 @@ def prepare_domain_streams(
     return streams
 
 
+def build_optimizer(args, netF, netB) -> optim.Optimizer:
+    param_group = []
+    for param in netF.parameters():
+        if args.lr_decay1 > 0:
+            param_group.append({"params": param, "lr": args.lr * args.lr_decay1})
+        else:
+            param.requires_grad = False
+    for param in netB.parameters():
+        if args.lr_decay2 > 0:
+            param_group.append({"params": param, "lr": args.lr * args.lr_decay2})
+        else:
+            param.requires_grad = False
+    optimizer = optim.SGD(param_group)
+    return op_copy(optimizer)
+
+
 def continual_adaptation(args, device: torch.device) -> None:
     streams = prepare_domain_streams(args, device, args.domain_names)
     buffer = ReplayBuffer(len(streams), args.class_num, args.class_buffer_size, seed=args.seed)
-    est_total_updates = estimate_total_updates(streams, args, buffer.capacity)
+    est_total_updates = estimate_total_updates(streams, args)
 
     if args.net.startswith("res"):
         netF = ResBase(args.net).to(device)
     elif args.net.startswith("vgg"):
         netF = VGGBase(args.net).to(device)
+    elif args.net.startswith("mobilevit"):
+        netF = MobileViTv2Base(args.net).to(device)
     else:
         raise ValueError(f"Unsupported backbone {args.net}")
 
@@ -632,78 +650,46 @@ def continual_adaptation(args, device: torch.device) -> None:
     netF = netF.to(memory_format=torch.channels_last)
     netB = netB.to(memory_format=torch.channels_last)
 
-    if args.ssl != 0.0:
-        rot_name = f"{args.sequence_token}_rot"
-        # ssl is violating CL protocol, skip 
-        rot_state, _ = train_target_rot(args, streams[0].name, rot_name, device)
-        netR = feat_classifier(
-            class_num=4,
-            bottleneck_dim=2 * args.bottleneck,
-            type="linear",
-        ).to(device)
-        netR.load_state_dict(rot_state)
-    else:
-        log_and_print(args, "No rotation loss used.\n")
-        netR = None
-
-    netF.load_state_dict(torch.load(args.output_dir_src / f"{MODEL_NAME}source_F.pt", map_location=device))
-    netB.load_state_dict(torch.load(args.output_dir_src / f"{MODEL_NAME}source_B.pt", map_location=device))
-    netC.load_state_dict(torch.load(args.output_dir_src / f"{MODEL_NAME}source_C.pt", map_location=device))
+    netF.load_state_dict(torch.load(args.output_dir_src / f"{args.net}_source_F.pt", map_location=device))
+    netB.load_state_dict(torch.load(args.output_dir_src / f"{args.net}_source_B.pt", map_location=device))
+    netC.load_state_dict(torch.load(args.output_dir_src / f"{args.net}_source_C.pt", map_location=device))
     netC.eval()
     for param in netC.parameters():
         param.requires_grad = False
 
-    param_group = []
-    for param in netF.parameters():
-        if args.lr_decay1 > 0:
-            param_group.append({"params": param, "lr": args.lr * args.lr_decay1})
-        else:
-            param.requires_grad = False
-    for param in netB.parameters():
-        if args.lr_decay2 > 0:
-            param_group.append({"params": param, "lr": args.lr * args.lr_decay2})
-        else:
-            param.requires_grad = False
-    if netR is not None:
-        for param in netR.parameters():
-            param_group.append({"params": param, "lr": args.lr * args.lr_decay2})
-        netR.train()
-
-    optimizer = optim.SGD(param_group)
-    optimizer = op_copy(optimizer)
-    scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
-
     progress_bar = tqdm(total=est_total_updates, dynamic_ncols=True, desc="Continual SHOT")
-    global_iter = 0
     acc_matrix = np.full((len(streams), len(streams)), np.nan, dtype=np.float32)
 
     for domain_pos, domain in enumerate(streams):
+        optimizer = build_optimizer(args, netF, netB)
+        reset_optimizer_lrs(optimizer)
+        scaler = amp_grad_scaler(device, enabled=args.amp, halfp=args.halfp)
+        domain_iter = 0
+        domain_max_iter = estimate_domain_updates(domain, args, len(buffer))
+
         log_and_print(
             args,
-            f"\n=== Adapting to {domain.name} ({domain_pos + 1}/{len(streams)}) - "
-            f"{domain.train_length} samples ===",
+            f"\n=== Adapting to {domain.name} ({domain_pos + 1}/{len(streams)}) - {domain.train_length} samples ===",
         )
-        loader_kwargs = {
-            "batch_size": args.continual_batch_size,
-            "shuffle": True,
-            "drop_last": False,
-            "num_workers": args.worker,
-            "pin_memory": device.type == "cuda",
-            "persistent_workers": False,
-        }
-        if args.worker > 0:
-            loader_kwargs["prefetch_factor"] = 1
-            loader_kwargs["timeout"] = 60
-        loader_kwargs["generator"] = torch.Generator().manual_seed(args.seed + domain.seq_pos)
-        train_loader = DataLoader(domain.train_dataset, **loader_kwargs)
+
+        stream_targets = torch.tensor(domain.train_dataset.targets, dtype=torch.long)
+        stream_indices = torch.arange(len(domain.train_dataset), dtype=torch.long)
+        stream_dataset = TensorDataset(stream_targets, stream_indices)
+        stream_loader = DataLoader(
+            stream_dataset,
+            batch_size=args.continual_batch_size,
+            shuffle=True,
+            drop_last=False,
+            num_workers=0,
+            generator=torch.Generator().manual_seed(compose_seed(args.seed, 71, domain.seq_pos)),
+        )
 
         continual_batch_idx = 0
-        for batch in train_loader:
-            inputs, labels, indices = batch
-            if inputs.size(0) == 0:
+        for labels, indices in stream_loader:
+            if indices.numel() == 0:
                 continue
             continual_batch_idx += 1
-            records_new = _records_from_batch(inputs, labels, indices, domain_pos)
+            records_new = _records_from_indices(labels, indices, domain_pos, domain.train_dataset)
             replay_records = buffer.sample(args.replay)
             union_records = records_new + replay_records
             pseudo_labels = assign_pseudo_labels(union_records, netF, netB, netC, device, args)
@@ -711,26 +697,38 @@ def continual_adaptation(args, device: torch.device) -> None:
                 record.pseudo_label = int(label)
 
             if args.max_epoch > 0 and union_records:
-                train_dataset = _tensor_dataset_from_records(union_records)
-                session_loader = DataLoader(
-                    train_dataset,
-                    batch_size=args.batch_size,
-                    shuffle=True,
-                    #### dropping last to ensure consistent batchnorm statistics
-                    drop_last=True,
-                    num_workers=0,
-                )
+                if args.lr_scope == "session":
+                    session_max_iter = max(1, args.max_epoch * math.ceil(len(union_records) / max(1, args.batch_size)))
+                    session_iter = 0
                 for epoch in range(args.max_epoch):
+                    epoch_seed = compose_seed(args.seed, 83, domain_pos, continual_batch_idx, epoch)
+                    if args.deterministic:
+                        seed_random_generators(epoch_seed)
+                    session_loader = _build_record_loader(
+                        union_records,
+                        transform=args.train_transform,
+                        batch_size=args.batch_size,
+                        shuffle=True,
+                        seed=epoch_seed,
+                        device=device,
+                        drop_last=True,
+                    )
                     for mini_idx, (mini_inputs, pseudo_targets) in enumerate(session_loader):
                         if mini_inputs.size(0) < 2:
                             continue
                         mini_inputs = mini_inputs.to(device=device, non_blocking=True).to(memory_format=torch.channels_last)
                         pseudo_targets = pseudo_targets.to(device=device, non_blocking=True)
-                        optimizer.zero_grad()
-                        global_iter += 1
-                        lr_scheduler(optimizer, iter_num=global_iter, max_iter=max(est_total_updates, global_iter))
+                        optimizer.zero_grad(set_to_none=True)
 
-                        with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
+                        if args.use_lr_decay:
+                            if args.lr_scope == "domain":
+                                domain_iter += 1
+                                lr_scheduler(optimizer, iter_num=domain_iter, max_iter=domain_max_iter)
+                            else:
+                                session_iter += 1
+                                lr_scheduler(optimizer, iter_num=session_iter, max_iter=session_max_iter)
+
+                        with amp_autocast(device, enabled=args.amp, halfp=args.halfp):
                             features = netB(netF(mini_inputs))
                             outputs = netC(features)
                             total_loss = torch.zeros(1, device=device, dtype=outputs.dtype)
@@ -745,25 +743,11 @@ def continual_adaptation(args, device: torch.device) -> None:
                                     gentropy_loss = torch.sum(-msoftmax * torch.log(msoftmax + args.epsilon))
                                     entropy_loss -= gentropy_loss
                                 total_loss = total_loss + args.ent_par * entropy_loss
-                            if netR is not None:
-                                rot_labels = np.random.randint(0, 4, len(mini_inputs))
-                                rot_inputs = rotate_batch_with_labels(mini_inputs, rot_labels)
-                                rot_labels_tensor = torch.from_numpy(rot_labels).to(
-                                    device=device, dtype=torch.long, non_blocking=True
-                                )
-                                with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
-                                    with torch.no_grad():
-                                        features_detached = netB(netF(mini_inputs)).detach()
-                                    rot_features = netB(netF(rot_inputs))
-                                    rot_outputs = netR(torch.cat((features_detached, rot_features), dim=1))
-                                    rotation_loss = args.ssl * nn.CrossEntropyLoss()(rot_outputs, rot_labels_tensor)
-                                    total_loss = total_loss + rotation_loss
 
                         scaler.scale(total_loss).backward()
                         scaler.step(optimizer)
                         scaler.update()
 
-                        # Keep users informed about domain / continual batch / inner loop progression.
                         progress_bar.set_postfix(
                             {
                                 "domain": f"{domain_pos + 1}/{len(streams)}",
@@ -775,42 +759,36 @@ def continual_adaptation(args, device: torch.device) -> None:
                         )
                         progress_bar.update(1)
 
-            refresh_soft_labels(records_new, netF, netB, netC, device, args.batch_size)
+            refresh_soft_labels(records_new, netF, netB, netC, device, args)
             existing_records = buffer.all_records()
-            refresh_soft_labels(existing_records, netF, netB, netC, device, args.batch_size)
+            refresh_soft_labels(existing_records, netF, netB, netC, device, args)
             dropped = buffer.drop_inconsistent()
             if dropped > 0:
                 log_and_print(args, f"[Buffer] Removed {dropped} inconsistent samples.")
             buffer.update_domain(domain_pos, records_new)
 
-            if args.interval_batch and args.interval_batch > 0:
-                if continual_batch_idx % args.interval_batch == 0:
-                    acc, _ = cal_acc(domain.test_loader, netF, netB, netC, device, False)
-                    log_and_print(
-                        args,
-                        f"[{domain.name}] Continual batch {continual_batch_idx}/{domain.num_cont_batches} "
-                        f"- accuracy {acc:.2f}%",
-                    )
+            if args.interval_batch and args.interval_batch > 0 and continual_batch_idx % args.interval_batch == 0:
+                acc, _ = cal_acc(domain.test_loader, netF, netB, netC, device, False)
+                log_and_print(
+                    args,
+                    f"[{domain.name}] Continual batch {continual_batch_idx}/{domain.num_cont_batches} - accuracy {acc:.2f}%",
+                )
 
-        # After finishing the stream, evaluate on every target (past + future) to populate the TxT matrix.
         for eval_idx, eval_stream in enumerate(streams):
             acc, _ = cal_acc(eval_stream.test_loader, netF, netB, netC, device, False)
             acc_matrix[eval_idx, domain_pos] = acc
-            log_and_print(
-                args,
-                f"[Eval] After domain {domain.name}: {eval_stream.name} accuracy {acc:.2f}%",
-            )
+            log_and_print(args, f"[Eval] After domain {domain.name}: {eval_stream.name} accuracy {acc:.2f}%")
 
         if args.issave:
             suffix = f"{domain.name[0].upper()}_{domain_pos + 1}"
-            torch.save(netF.state_dict(), args.output_dir_seq / f"{MODEL_NAME}target_F_{suffix}.pt")
-            torch.save(netB.state_dict(), args.output_dir_seq / f"{MODEL_NAME}target_B_{suffix}.pt")
-            torch.save(netC.state_dict(), args.output_dir_seq / f"{MODEL_NAME}target_C_{suffix}.pt")
+            torch.save(netF.state_dict(), args.output_dir_seq / f"{args.net}_target_F_{suffix}.pt")
+            torch.save(netB.state_dict(), args.output_dir_seq / f"{args.net}_target_B_{suffix}.pt")
+            torch.save(netC.state_dict(), args.output_dir_seq / f"{args.net}_target_C_{suffix}.pt")
 
     progress_bar.close()
     log_and_print(args, "\nAccuracy matrix (rows=evaluation domain, cols=stage):")
     for row_idx, eval_stream in enumerate(streams):
-        values = " ".join(f"{v:.2f}" if not math.isnan(v) else "nan" for v in acc_matrix[row_idx])
+        values = " ".join(f"{value:.2f}" if not math.isnan(value) else "nan" for value in acc_matrix[row_idx])
         log_and_print(args, f"{eval_stream.name}: {values}")
 
     np.save(args.output_dir_seq / f"acc_matrix_{args.sequence_token}.npy", acc_matrix)
@@ -818,7 +796,7 @@ def continual_adaptation(args, device: torch.device) -> None:
 
 def print_args(args) -> str:
     s = "==========================================\n"
-    skip_keys = {"out_file"}
+    skip_keys = {"out_file", "train_transform", "eval_transform"}
     for arg, content in vars(args).items():
         if arg in skip_keys:
             continue
@@ -827,31 +805,52 @@ def print_args(args) -> str:
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Continual SHOT++ Target Adaptation (Torch 2)")
+    parser = argparse.ArgumentParser(description="Continual SHOT Target Adaptation")
     parser.add_argument("--gpu_id", type=str, nargs="?", default="0", help="device id to run")
     parser.add_argument("--s", type=int, default=3, help="source domain index")
     parser.add_argument(
         "--t",
         type=int,
         nargs="+",
-        default=[2,1,0],
+        default=[2, 1, 0],
         help="sequence of target domain indices (space separated)",
     )
-    parser.add_argument("--max_epoch", type=int, default=2, help="epochs per continual batch")
-    parser.add_argument("--batch_size", type=int, default=32, help="inner mini batch size")
+    parser.add_argument("--max_epoch", type=int, default=1, help="epochs per continual batch")
+    parser.add_argument("--batch_size", type=int, default=16, help="inner mini-batch size")
+    parser.add_argument(
+        "--inference_batch_size",
+        type=int,
+        default=16,
+        help="mini-batch size used only for pseudo-label and softmax inference",
+    )
     parser.add_argument("--worker", type=int, default=2, help="number of dataloader workers")
     parser.add_argument("--dset", type=str, default="office-home", choices=["VISDA-C", "office", "office-home"])
     parser.add_argument("--lr", type=float, default=1e-2, help="learning rate")
-    parser.add_argument("--net", type=str, default="resnet18", help="vgg16, resnet18, resnet50")
-    # TODO: attention, the results are not totally reproducible even with a fixed seed due to some non-deterministic operations
+    parser.add_argument("--net", type=str, default="resnet18", help="vgg16, resnet18, resnet50, mobilevitv2_175, mobilevitv2_200")
     parser.add_argument("--seed", type=int, default=2020, help="random seed")
-    parser.add_argument("--gent", type=bool, default=True)
-    parser.add_argument("--ent", type=bool, default=True)
+    parser.add_argument("--deterministic", type=str2bool, default=True, help="enable deterministic execution")
+    parser.add_argument("--amp", type=str2bool, default=True, help="enable mixed precision")
+    parser.add_argument(
+    "--halfp",
+    type=half_precision_or_none,
+    default="bf16",
+    help='autocast dtype override: None, "fp16", or "bf16"',
+    )
+    parser.add_argument("--gent", type=str2bool, default=True)
+    parser.add_argument("--ent", type=str2bool, default=True)
     parser.add_argument("--threshold", type=int, default=0)
     parser.add_argument("--cls_par", type=float, default=0.3)
     parser.add_argument("--ent_par", type=float, default=1.0)
     parser.add_argument("--lr_decay1", type=float, default=0.1)
     parser.add_argument("--lr_decay2", type=float, default=1.0)
+    parser.add_argument("--use_lr_decay", type=str2bool, default=False)
+    parser.add_argument(
+        "--lr_scope",
+        type=str,
+        default="domain",
+        choices=["domain", "session"],
+        help="domain = one global decay per target domain, session = reset the decay for every U_t",
+    )
     parser.add_argument("--bottleneck", type=int, default=256)
     parser.add_argument("--epsilon", type=float, default=1e-5)
     parser.add_argument("--layer", type=str, default="wn", choices=["linear", "wn"])
@@ -860,33 +859,31 @@ def parse_args():
     parser.add_argument("--output", type=str, default="san")
     parser.add_argument("--output_src", type=str, default="san")
     parser.add_argument("--da", type=str, default="uda", choices=["uda", "pda"])
-    # TODO: ssl still not implemented with CL protocol
-    parser.add_argument("--ssl", type=float, default=0.0)
-    parser.add_argument("--issave", type=bool, default=True)
+    parser.add_argument("--issave", type=str2bool, default=True)
     parser.add_argument(
         "--train_split",
         type=int_or_none,
         default=None,
-        help="percentage of samples for continual training (e.g., 70 -> 70% train / 30% test)",
+        help="percentage of samples for continual training (e.g., 70 -> 70%% train / 30%% test)",
     )
     parser.add_argument("--continual_batch_size", type=int, default=128, help="size of each continual batch")
     parser.add_argument(
         "--class_buffer_size",
         type=int,
-        default=5,
+        default=4,
         help="slots per class per target domain inside the replay buffer",
     )
     parser.add_argument(
         "--replay",
         type=int_or_none,
-        default=None,
+        default=128,
         help="number of replay samples to mix at each continual batch (None -> use entire buffer)",
     )
     parser.add_argument(
         "--interval_batch",
         type=int,
         default=5,
-        help="evaluate current domain every N continual batches",
+        help="evaluate the current domain every N continual batches",
     )
     return parser.parse_args()
 
@@ -897,7 +894,25 @@ def main() -> None:
     if args.gpu_id:
         os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(args.gpu_id.split(","))
 
-    set_seed(args.seed)
+    if args.deterministic:
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
+    set_seed(args.seed, args.deterministic)
+
+    if args.deterministic:
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        try:
+            torch.set_float32_matmul_precision("highest")
+        except Exception:
+            pass
+    else:
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        try:
+            torch.set_float32_matmul_precision("high")
+        except Exception:
+            pass
 
     if args.dset == "office-home":
         domain_names = ["Art", "Clipart", "Product", "RealWorld"]
@@ -912,6 +927,7 @@ def main() -> None:
     else:
         raise ValueError(f"Unsupported dataset {args.dset}")
 
+    args.train_transform, args.eval_transform = build_transforms()
     args.domain_names = domain_names
     args.target_sequence = args.t
 
@@ -919,13 +935,12 @@ def main() -> None:
         raise ValueError("Target sequence must not include the source domain index.")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    torch.backends.cudnn.benchmark = True
-    torch.backends.cuda.matmul.allow_tf32 = True
-    torch.backends.cudnn.allow_tf32 = True
-    try:
-        torch.set_float32_matmul_precision("high")
-    except Exception:
-        pass
+    ### ADDED
+
+    if args.amp and args.halfp == "bf16" and device.type == "cuda" and not torch.cuda.is_bf16_supported():
+        raise RuntimeError("--halfp bf16 requested, but the current CUDA device does not support bfloat16.")
+    if not args.amp and args.halfp is not None:
+        raise RuntimeError("--halfp specified without --amp enabled, half precision is only applicable with mixed precision training.")
 
     base_dir = Path(__file__).resolve().parent
     data_folder = base_dir / "../data"
@@ -937,18 +952,26 @@ def main() -> None:
     args.output_dir_src = source_output_base / args.da / args.dset / args.name_src
 
     target_output_base = (base_dir / args.output).resolve()
-    sequence_token = args.source_domain[0].upper() + "".join(
-        domain_names[idx][0].upper() for idx in args.target_sequence
-    )
+    sequence_token = args.source_domain[0].upper() + "".join(domain_names[idx][0].upper() for idx in args.target_sequence)
     args.sequence_token = sequence_token
     args.output_dir_seq = target_output_base / args.da / args.dset / f"continual_{sequence_token}"
     args.output_dir_seq.mkdir(parents=True, exist_ok=True)
 
-    args.savename = f"par_{args.cls_par}_cb{args.class_buffer_size}_bs{args.continual_batch_size}_epoch{args.max_epoch}"
-    if args.ssl > 0:
-        args.savename += f"_ssl_{args.ssl}"
+    args.savename = f"{args.net}_par_{args.cls_par}_cb{args.class_buffer_size}_bs{args.continual_batch_size}_mb{args.batch_size}_epoch{args.max_epoch}"
     if args.train_split is not None:
         args.savename += f"_tr{args.train_split}"
+    if args.replay is not None:
+        args.savename += f"_replay{args.replay}"
+    if args.use_lr_decay:
+        args.savename += f"_lrscope_{args.lr_scope}"
+    else:
+        args.savename += "_nodecay"
+    if args.deterministic:
+        args.savename += "_det"
+    if args.amp:
+        args.savename += "_amp"
+    if args.halfp is not None:
+        args.savename += f"_{args.halfp}"
 
     log_path = args.output_dir_seq / f"log_{args.savename}.txt"
     with log_path.open("w", encoding="utf-8") as log_file:
