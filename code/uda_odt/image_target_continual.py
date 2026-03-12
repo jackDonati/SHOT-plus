@@ -125,7 +125,49 @@ def _to_device(batch, device: torch.device):
     return inputs.to(device, non_blocking=True), labels, None
 
 
-def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) -> Tuple[float, float]:
+def _sorted_class_names(class_to_idx: Dict[str, int]) -> List[str]:
+    return [name for name, _ in sorted(class_to_idx.items(), key=lambda item: item[1])]
+
+
+def _format_visda_per_class(
+    all_label: torch.Tensor,
+    predict: torch.Tensor,
+    class_names: Sequence[str] | None,
+) -> Tuple[float, str]:
+    labels_np = all_label.numpy().astype(int)
+    preds_np = predict.numpy().astype(int)
+
+    if class_names is None:
+        num_classes = int(max(labels_np.max(initial=0), preds_np.max(initial=0)) + 1)
+        class_names = [str(i) for i in range(num_classes)]
+    else:
+        num_classes = len(class_names)
+
+    matrix = confusion_matrix(labels_np, preds_np, labels=np.arange(num_classes))
+    per_class = np.full(num_classes, np.nan, dtype=np.float64)
+    present = matrix.sum(axis=1) > 0
+    per_class[present] = matrix.diagonal()[present] / matrix.sum(axis=1)[present] * 100.0
+    mean_per_class = float(np.nanmean(per_class)) if np.any(present) else 0.0
+
+    details = []
+    for idx, class_name in enumerate(class_names):
+        value = per_class[idx]
+        if np.isnan(value):
+            details.append(f"{class_name}: n/a")
+        else:
+            details.append(f"{class_name}: {value:.2f}%")
+    return mean_per_class, "\n".join(details)
+
+
+def cal_acc(
+    loader,
+    netF,
+    netB,
+    netC,
+    device: torch.device,
+    flag: bool = False,
+    class_names: Sequence[str] | None = None,
+) -> Tuple[float, float | str]:
     wasF, wasB, wasC = netF.training, netB.training, netC.training
     netF.eval()
     netB.eval()
@@ -157,13 +199,7 @@ def cal_acc(loader, netF, netB, netC, device: torch.device, flag: bool = False) 
     mean_ent = entropy(probabilities).mean().item()
 
     if flag:
-        labels_np = all_label.numpy().astype(int)
-        preds_np = predict.numpy().astype(int)
-        matrix = confusion_matrix(labels_np, preds_np)
-        matrix = matrix[np.unique(labels_np), :]
-        acc = matrix.diagonal() / matrix.sum(axis=1) * 100
-        acc_str = " ".join(str(np.round(v, 2)) for v in acc)
-        return accuracy * 100, acc_str
+        return _format_visda_per_class(all_label, predict, class_names)
     return accuracy * 100, mean_ent
 
 
@@ -561,6 +597,7 @@ def prepare_domain_streams(
         dataset_name=args.dset,
         domains=selected_domains,
     )
+    args.class_names = _sorted_class_names(class_to_idx)
 
     loader_workers = 0 if args.deterministic else args.worker
     streams: List[DomainStream] = []
@@ -768,16 +805,49 @@ def continual_adaptation(args, device: torch.device) -> None:
             buffer.update_domain(domain_pos, records_new)
 
             if args.interval_batch and args.interval_batch > 0 and continual_batch_idx % args.interval_batch == 0:
-                acc, _ = cal_acc(domain.test_loader, netF, netB, netC, device, False)
-                log_and_print(
-                    args,
-                    f"[{domain.name}] Continual batch {continual_batch_idx}/{domain.num_cont_batches} - accuracy {acc:.2f}%",
-                )
+                if args.dset == "VISDA-C":
+                    acc, acc_details = cal_acc(
+                        domain.test_loader,
+                        netF,
+                        netB,
+                        netC,
+                        device,
+                        True,
+                        args.class_names,
+                    )
+                    log_and_print(
+                        args,
+                        f"[{domain.name}] Continual batch {continual_batch_idx}/{domain.num_cont_batches} - mean per-class accuracy {acc:.2f}%",
+                    )
+                    log_and_print(args, acc_details)
+                else:
+                    acc, _ = cal_acc(domain.test_loader, netF, netB, netC, device, False)
+                    log_and_print(
+                        args,
+                        f"[{domain.name}] Continual batch {continual_batch_idx}/{domain.num_cont_batches} - accuracy {acc:.2f}%",
+                    )
 
         for eval_idx, eval_stream in enumerate(streams):
-            acc, _ = cal_acc(eval_stream.test_loader, netF, netB, netC, device, False)
-            acc_matrix[eval_idx, domain_pos] = acc
-            log_and_print(args, f"[Eval] After domain {domain.name}: {eval_stream.name} accuracy {acc:.2f}%")
+            if args.dset == "VISDA-C":
+                acc, acc_details = cal_acc(
+                    eval_stream.test_loader,
+                    netF,
+                    netB,
+                    netC,
+                    device,
+                    True,
+                    args.class_names,
+                )
+                acc_matrix[eval_idx, domain_pos] = acc
+                log_and_print(
+                    args,
+                    f"[Eval] After domain {domain.name}: {eval_stream.name} mean per-class accuracy {acc:.2f}%",
+                )
+                log_and_print(args, acc_details)
+            else:
+                acc, _ = cal_acc(eval_stream.test_loader, netF, netB, netC, device, False)
+                acc_matrix[eval_idx, domain_pos] = acc
+                log_and_print(args, f"[Eval] After domain {domain.name}: {eval_stream.name} accuracy {acc:.2f}%")
 
         if args.issave:
             suffix = f"{domain.name[0].upper()}_{domain_pos + 1}"
@@ -786,7 +856,11 @@ def continual_adaptation(args, device: torch.device) -> None:
             torch.save(netC.state_dict(), args.output_dir_seq / f"{args.net}_target_C_{suffix}.pt")
 
     progress_bar.close()
-    log_and_print(args, "\nAccuracy matrix (rows=evaluation domain, cols=stage):")
+    if args.dset == "VISDA-C":
+        log_and_print(args, "\nMean per-class accuracy matrix (rows=evaluation domain, cols=stage):")
+    else:
+        log_and_print(args, "\nAccuracy matrix (rows=evaluation domain, cols=stage):")
+
     for row_idx, eval_stream in enumerate(streams):
         values = " ".join(f"{value:.2f}" if not math.isnan(value) else "nan" for value in acc_matrix[row_idx])
         log_and_print(args, f"{eval_stream.name}: {values}")
@@ -807,12 +881,12 @@ def print_args(args) -> str:
 def parse_args():
     parser = argparse.ArgumentParser(description="Continual SHOT Target Adaptation")
     parser.add_argument("--gpu_id", type=str, nargs="?", default="0", help="device id to run")
-    parser.add_argument("--s", type=int, default=3, help="source domain index")
+    parser.add_argument("--s", type=int, default=0, help="source domain index") # multi domain: 0 for office caltech, 3 for office-home
     parser.add_argument(
         "--t",
         type=int,
         nargs="+",
-        default=[2, 1, 0],
+        default=[2, 3, 1], # multi domain: 2,3,1 for office caltech, 2,1,0 for office-home
         help="sequence of target domain indices (space separated)",
     )
     parser.add_argument("--max_epoch", type=int, default=1, help="epochs per continual batch")
@@ -824,12 +898,12 @@ def parse_args():
         help="mini-batch size used only for pseudo-label and softmax inference",
     )
     parser.add_argument("--worker", type=int, default=2, help="number of dataloader workers")
-    parser.add_argument("--dset", type=str, default="office-home", choices=["VISDA-C", "office", "office-home"])
+    parser.add_argument("--dset", type=str, default="office-caltech", choices=["VISDA-C", "office", "office-home", "office-caltech"])
     parser.add_argument("--lr", type=float, default=1e-2, help="learning rate")
     parser.add_argument("--net", type=str, default="resnet18", help="vgg16, resnet18, resnet50, mobilevitv2_175, mobilevitv2_200")
     parser.add_argument("--seed", type=int, default=2020, help="random seed")
     parser.add_argument("--deterministic", type=str2bool, default=True, help="enable deterministic execution")
-    parser.add_argument("--amp", type=str2bool, default=True, help="enable mixed precision")
+    parser.add_argument("--amp", type=str2bool, default=False, help="enable mixed precision")
     parser.add_argument(
     "--halfp",
     type=half_precision_or_none,
@@ -866,7 +940,7 @@ def parse_args():
         default=None,
         help="percentage of samples for continual training (e.g., 70 -> 70%% train / 30%% test)",
     )
-    parser.add_argument("--continual_batch_size", type=int, default=128, help="size of each continual batch")
+    parser.add_argument("--continual_batch_size", type=int, default=32, help="size of each continual batch")
     parser.add_argument(
         "--class_buffer_size",
         type=int,
@@ -920,10 +994,15 @@ def main() -> None:
     elif args.dset == "office":
         domain_names = ["amazon", "dslr", "webcam"]
         args.class_num = 31
+    elif args.dset == "office-caltech":
+        domain_names = ["amazon", "caltech", "dslr", "webcam"]
+        args.class_num = 10
     elif args.dset == "VISDA-C":
         domain_names = ["train", "validation"]
         args.class_num = 12
         args.lr = min(args.lr, 1e-3)
+        args.s = 0
+        args.t = [1]
     else:
         raise ValueError(f"Unsupported dataset {args.dset}")
 
@@ -939,8 +1018,8 @@ def main() -> None:
 
     if args.amp and args.halfp == "bf16" and device.type == "cuda" and not torch.cuda.is_bf16_supported():
         raise RuntimeError("--halfp bf16 requested, but the current CUDA device does not support bfloat16.")
-    if not args.amp and args.halfp is not None:
-        raise RuntimeError("--halfp specified without --amp enabled, half precision is only applicable with mixed precision training.")
+    if not args.amp:
+        args.halfp = None
 
     base_dir = Path(__file__).resolve().parent
     data_folder = base_dir / "../data"

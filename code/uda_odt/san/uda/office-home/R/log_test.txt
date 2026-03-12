@@ -1,3 +1,5 @@
+### is AMP, full fp32 precision still to be tested.
+
 
 Task: RA, Accuracy = 56.78%
 
