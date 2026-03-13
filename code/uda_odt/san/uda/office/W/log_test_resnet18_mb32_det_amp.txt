@@ -1,0 +1,4 @@
+
+Task: WA, Accuracy = 53.82%
+
+Task: WD, Accuracy = 97.59%

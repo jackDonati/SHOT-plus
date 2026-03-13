@@ -19,7 +19,7 @@ BACKBONES = [
     "resnet50",
     #"resnet101",
     #"resnet152",
-    # "vgg11",
+    "vgg11",
     # "vgg13",
     # "vgg16",
     # "vgg19",

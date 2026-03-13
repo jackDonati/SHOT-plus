@@ -956,7 +956,7 @@ def parse_args():
     parser.add_argument(
         "--interval_batch",
         type=int,
-        default=5,
+        default=10,
         help="evaluate the current domain every N continual batches",
     )
     return parser.parse_args()

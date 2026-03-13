@@ -1,0 +1,60 @@
+==========================================
+gpu_id:0
+s:2
+t:[1]
+max_epoch:1
+batch_size:16
+inference_batch_size:16
+worker:2
+dset:office
+lr:0.01
+net:mobilevitv2_175
+seed:2020
+deterministic:True
+amp:True
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:None
+continual_batch_size:32
+class_buffer_size:4
+replay:128
+interval_batch:10
+class_num:31
+domain_names:['amazon', 'dslr', 'webcam']
+target_sequence:[1]
+data_root:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\data
+source_domain:webcam
+name_src:W
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt\san\uda\office\W
+sequence_token:WD
+output_dir_seq:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt\san\uda\office\continual_WD
+savename:mobilevitv2_175_par_0.3_cb4_bs32_mb16_epoch1_replay128_nodecay_det_amp
+
+
+=== Adapting to dslr (1/1) - 498 samples ===
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[dslr] Continual batch 10/16 - accuracy 99.40%
+[Buffer] Removed 1 inconsistent samples.
+[Eval] After domain dslr: dslr accuracy 99.80%
+
+Accuracy matrix (rows=evaluation domain, cols=stage):
+dslr: 99.80

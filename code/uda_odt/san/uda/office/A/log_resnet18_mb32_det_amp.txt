@@ -1,0 +1,36 @@
+==========================================
+gpu_id:0
+s:0
+max_epoch:20
+batch_size:32
+worker:2
+dset:office
+lr:0.01
+net:resnet18
+seed:2020
+deterministic:True
+amp:True
+halfp:None
+train_again:True
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+class_num:31
+name_src:A
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt\san\uda\office\A
+log_stem:resnet18_mb32_det_amp
+
+Task: A, Iter:158/1580; Accuracy = 83.33%
+Task: A, Iter:316/1580; Accuracy = 84.04%
+Task: A, Iter:474/1580; Accuracy = 85.82%
+Task: A, Iter:632/1580; Accuracy = 86.17%
+Task: A, Iter:790/1580; Accuracy = 87.23%
+Task: A, Iter:948/1580; Accuracy = 88.65%
+Task: A, Iter:1106/1580; Accuracy = 87.23%
+Task: A, Iter:1264/1580; Accuracy = 87.23%
+Task: A, Iter:1422/1580; Accuracy = 88.30%
+Task: A, Iter:1580/1580; Accuracy = 87.23%

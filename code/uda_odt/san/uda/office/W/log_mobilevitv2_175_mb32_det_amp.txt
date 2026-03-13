@@ -1,0 +1,36 @@
+==========================================
+gpu_id:0
+s:2
+max_epoch:20
+batch_size:32
+worker:2
+dset:office
+lr:0.01
+net:mobilevitv2_175
+seed:2020
+deterministic:True
+amp:True
+halfp:None
+train_again:True
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+class_num:31
+name_src:W
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt\san\uda\office\W
+log_stem:mobilevitv2_175_mb32_det_amp
+
+Task: W, Iter:44/440; Accuracy = 95.00%
+Task: W, Iter:88/440; Accuracy = 98.75%
+Task: W, Iter:132/440; Accuracy = 100.00%
+Task: W, Iter:176/440; Accuracy = 100.00%
+Task: W, Iter:220/440; Accuracy = 100.00%
+Task: W, Iter:264/440; Accuracy = 100.00%
+Task: W, Iter:308/440; Accuracy = 100.00%
+Task: W, Iter:352/440; Accuracy = 100.00%
+Task: W, Iter:396/440; Accuracy = 100.00%
+Task: W, Iter:440/440; Accuracy = 100.00%

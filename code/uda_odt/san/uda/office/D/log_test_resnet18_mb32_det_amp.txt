@@ -1,0 +1,4 @@
+
+Task: DA, Accuracy = 48.92%
+
+Task: DW, Accuracy = 90.82%
