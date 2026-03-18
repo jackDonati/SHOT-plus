@@ -1,0 +1,77 @@
+==========================================
+gpu_id:0
+s:0
+t:[2, 3, 1]
+max_epoch:1
+batch_size:16
+inference_batch_size:16
+worker:4
+dset:office-caltech
+lr:0.01
+net:resnet18
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:70
+continual_batch_size:32
+class_buffer_size:4
+replay:128
+interval_batch:30
+class_num:10
+domain_names:['amazon', 'caltech', 'dslr', 'webcam']
+target_sequence:[2, 3, 1]
+data_root:/content/ContinualUDA/data
+source_domain:amazon
+name_src:A
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/office-caltech/A
+sequence_token:ADWC
+output_dir_seq:/content/ContinualUDA/uda_odt/san/uda/office-caltech/continual_ADWC
+savename:resnet18_par_0.3_cb4_bs32_mb16_epoch1_tr70_replay128_nodecay_det
+
+
+=== Adapting to dslr (1/3) - 109 samples ===
+[Eval] After domain dslr: dslr accuracy 87.50%
+[Eval] After domain dslr: webcam accuracy 91.01%
+[Eval] After domain dslr: caltech accuracy 84.87%
+
+=== Adapting to webcam (2/3) - 206 samples ===
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Eval] After domain webcam: dslr accuracy 95.83%
+[Eval] After domain webcam: webcam accuracy 94.38%
+[Eval] After domain webcam: caltech accuracy 86.94%
+
+=== Adapting to caltech (3/3) - 786 samples ===
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Eval] After domain caltech: dslr accuracy 100.00%
+[Eval] After domain caltech: webcam accuracy 98.88%
+[Eval] After domain caltech: caltech accuracy 90.50%
+
+Accuracy matrix (rows=evaluation domain, cols=stage):
+dslr: 87.50 95.83 100.00
+webcam: 91.01 94.38 98.88
+caltech: 84.87 86.94 90.50

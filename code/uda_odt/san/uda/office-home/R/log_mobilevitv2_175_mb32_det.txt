@@ -1,0 +1,37 @@
+==========================================
+gpu_id:0
+s:3
+max_epoch:20
+batch_size:32
+worker:4
+dset:office-home
+lr:0.01
+net:mobilevitv2_175
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+train_again:True
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+start_from_ckp:False
+class_num:65
+name_src:R
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/office-home/R
+log_stem:mobilevitv2_175_mb32_det
+
+Task: R, Iter:244/2440; Accuracy = 84.63%
+Task: R, Iter:488/2440; Accuracy = 85.78%
+Task: R, Iter:732/2440; Accuracy = 85.55%
+Task: R, Iter:976/2440; Accuracy = 85.09%
+Task: R, Iter:1220/2440; Accuracy = 85.78%
+Task: R, Iter:1464/2440; Accuracy = 84.86%
+Task: R, Iter:1708/2440; Accuracy = 84.86%
+Task: R, Iter:1952/2440; Accuracy = 85.09%
+Task: R, Iter:2196/2440; Accuracy = 85.55%
+Task: R, Iter:2440/2440; Accuracy = 86.01%

@@ -1,0 +1,6 @@
+
+Task: CA, Accuracy = 47.80%
+
+Task: CP, Accuracy = 59.83%
+
+Task: CR, Accuracy = 61.67%

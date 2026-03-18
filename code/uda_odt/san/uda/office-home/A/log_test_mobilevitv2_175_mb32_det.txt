@@ -1,0 +1,6 @@
+
+Task: AC, Accuracy = 44.90%
+
+Task: AP, Accuracy = 69.05%
+
+Task: AR, Accuracy = 77.03%

@@ -1,0 +1,1307 @@
+==========================================
+gpu_id:0
+s:0
+t:[1]
+max_epoch:1
+batch_size:16
+inference_batch_size:16
+worker:4
+dset:VISDA-C
+lr:0.001
+net:resnet18
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:None
+continual_batch_size:32
+class_buffer_size:8
+replay:None
+interval_batch:300
+class_num:12
+domain_names:['train', 'validation']
+target_sequence:[1]
+data_root:/content/ContinualUDA/data
+source_domain:train
+name_src:T
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/VISDA-C/T
+sequence_token:TV
+output_dir_seq:/content/ContinualUDA/uda_odt/san/uda/VISDA-C/continual_TV
+savename:resnet18_par_0.3_cb8_bs32_mb16_epoch1_nodecay_det
+
+
+=== Adapting to validation (1/1) - 55388 samples ===
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[validation] Continual batch 300/1731 - mean per-class accuracy 68.26%
+aeroplane: 90.07%
+bicycle: 61.12%
+bus: 74.16%
+car: 61.88%
+horse: 84.20%
+knife: 35.04%
+motorcycle: 83.56%
+person: 69.95%
+plant: 74.15%
+skateboard: 68.57%
+train: 79.89%
+truck: 36.59%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[validation] Continual batch 600/1731 - mean per-class accuracy 68.94%
+aeroplane: 90.48%
+bicycle: 65.78%
+bus: 74.18%
+car: 54.60%
+horse: 85.61%
+knife: 28.24%
+motorcycle: 81.33%
+person: 74.52%
+plant: 71.62%
+skateboard: 75.54%
+train: 79.98%
+truck: 45.39%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[validation] Continual batch 900/1731 - mean per-class accuracy 69.19%
+aeroplane: 88.95%
+bicycle: 67.42%
+bus: 72.64%
+car: 54.24%
+horse: 83.63%
+knife: 18.65%
+motorcycle: 82.37%
+person: 76.45%
+plant: 76.19%
+skateboard: 82.38%
+train: 78.42%
+truck: 48.97%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[validation] Continual batch 1200/1731 - mean per-class accuracy 69.29%
+aeroplane: 91.14%
+bicycle: 65.84%
+bus: 71.83%
+car: 54.33%
+horse: 84.27%
+knife: 20.77%
+motorcycle: 80.49%
+person: 76.25%
+plant: 79.71%
+skateboard: 81.06%
+train: 75.90%
+truck: 49.84%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[validation] Continual batch 1500/1731 - mean per-class accuracy 70.77%
+aeroplane: 92.59%
+bicycle: 74.47%
+bus: 74.75%
+car: 57.57%
+horse: 86.68%
+knife: 19.28%
+motorcycle: 80.71%
+person: 76.22%
+plant: 82.35%
+skateboard: 80.32%
+train: 73.32%
+truck: 51.01%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Eval] After domain validation: validation mean per-class accuracy 69.97%
+aeroplane: 90.10%
+bicycle: 70.10%
+bus: 70.75%
+car: 57.67%
+horse: 84.46%
+knife: 17.01%
+motorcycle: 78.80%
+person: 75.83%
+plant: 81.18%
+skateboard: 86.54%
+train: 79.75%
+truck: 47.46%
+
+Mean per-class accuracy matrix (rows=evaluation domain, cols=stage):
+validation: 69.97

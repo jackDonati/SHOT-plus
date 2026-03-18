@@ -20,7 +20,6 @@ class_num:65
 name_src:R
 output_dir_src:san\uda\office-home\R
 
-### is AMP, full fp32 precision still to be tested.
 
 Task: R, Iter:246/2460; Accuracy = 81.42%
 Task: R, Iter:492/2460; Accuracy = 81.88%

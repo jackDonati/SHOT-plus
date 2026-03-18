@@ -1,0 +1,139 @@
+==========================================
+gpu_id:0
+s:3
+t:[2, 1, 0]
+max_epoch:1
+batch_size:16
+inference_batch_size:16
+worker:4
+dset:office-home
+lr:0.01
+net:mobilevitv2_175
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:70
+continual_batch_size:128
+class_buffer_size:4
+replay:128
+interval_batch:30
+freeze_ratio:0.5
+quantize_frozen:False
+freeze_from:input
+class_num:65
+domain_names:['Art', 'Clipart', 'Product', 'RealWorld']
+target_sequence:[2, 1, 0]
+data_root:/content/ContinualUDA/data
+source_domain:RealWorld
+name_src:R
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/office-home/R
+sequence_token:RPCA
+output_dir_seq:/content/ContinualUDA/uda_odt/san/uda/office-home/continual_RPCA
+savename:mobilevitv2_175_par_0.3_cb4_bs128_mb16_epoch1_tr70_replay128_nodecay_det_frz0p5_frominput
+
+[Freeze] Frozen 81/112 adaptable layers from the input side to get as close as possible to 6792488/13584977 trainable parameters (requested freeze_ratio=0.5000).
+[Freeze] Effective frozen trainable params: 7086414/13584977 (52.16%).
+[Freeze] Frozen layers: F.backbone.stem.conv, F.backbone.stem.bn, F.backbone.stages.0.0.conv1_1x1.conv, F.backbone.stages.0.0.conv1_1x1.bn, F.backbone.stages.0.0.conv2_kxk.conv, F.backbone.stages.0.0.conv2_kxk.bn, F.backbone.stages.0.0.conv3_1x1.conv, F.backbone.stages.0.0.conv3_1x1.bn, F.backbone.stages.1.0.conv1_1x1.conv, F.backbone.stages.1.0.conv1_1x1.bn, F.backbone.stages.1.0.conv2_kxk.conv, F.backbone.stages.1.0.conv2_kxk.bn, F.backbone.stages.1.0.conv3_1x1.conv, F.backbone.stages.1.0.conv3_1x1.bn, F.backbone.stages.1.1.conv1_1x1.conv, F.backbone.stages.1.1.conv1_1x1.bn, F.backbone.stages.1.1.conv2_kxk.conv, F.backbone.stages.1.1.conv2_kxk.bn, F.backbone.stages.1.1.conv3_1x1.conv, F.backbone.stages.1.1.conv3_1x1.bn, F.backbone.stages.2.0.conv1_1x1.conv, F.backbone.stages.2.0.conv1_1x1.bn, F.backbone.stages.2.0.conv2_kxk.conv, F.backbone.stages.2.0.conv2_kxk.bn, F.backbone.stages.2.0.conv3_1x1.conv, F.backbone.stages.2.0.conv3_1x1.bn, F.backbone.stages.2.1.conv_kxk.conv, F.backbone.stages.2.1.conv_kxk.bn, F.backbone.stages.2.1.conv_1x1, F.backbone.stages.2.1.transformer.0.norm1, F.backbone.stages.2.1.transformer.0.attn.qkv_proj, F.backbone.stages.2.1.transformer.0.attn.out_proj, F.backbone.stages.2.1.transformer.0.norm2, F.backbone.stages.2.1.transformer.0.mlp.fc1, F.backbone.stages.2.1.transformer.0.mlp.fc2, F.backbone.stages.2.1.transformer.1.norm1, F.backbone.stages.2.1.transformer.1.attn.qkv_proj, F.backbone.stages.2.1.transformer.1.attn.out_proj, F.backbone.stages.2.1.transformer.1.norm2, F.backbone.stages.2.1.transformer.1.mlp.fc1, F.backbone.stages.2.1.transformer.1.mlp.fc2, F.backbone.stages.2.1.norm, F.backbone.stages.2.1.conv_proj.conv, F.backbone.stages.2.1.conv_proj.bn, F.backbone.stages.3.0.conv1_1x1.conv, F.backbone.stages.3.0.conv1_1x1.bn, F.backbone.stages.3.0.conv2_kxk.conv, F.backbone.stages.3.0.conv2_kxk.bn, F.backbone.stages.3.0.conv3_1x1.conv, F.backbone.stages.3.0.conv3_1x1.bn, F.backbone.stages.3.1.conv_kxk.conv, F.backbone.stages.3.1.conv_kxk.bn, F.backbone.stages.3.1.conv_1x1, F.backbone.stages.3.1.transformer.0.norm1, F.backbone.stages.3.1.transformer.0.attn.qkv_proj, F.backbone.stages.3.1.transformer.0.attn.out_proj, F.backbone.stages.3.1.transformer.0.norm2, F.backbone.stages.3.1.transformer.0.mlp.fc1, F.backbone.stages.3.1.transformer.0.mlp.fc2, F.backbone.stages.3.1.transformer.1.norm1, F.backbone.stages.3.1.transformer.1.attn.qkv_proj, F.backbone.stages.3.1.transformer.1.attn.out_proj, F.backbone.stages.3.1.transformer.1.norm2, F.backbone.stages.3.1.transformer.1.mlp.fc1, F.backbone.stages.3.1.transformer.1.mlp.fc2, F.backbone.stages.3.1.transformer.2.norm1, F.backbone.stages.3.1.transformer.2.attn.qkv_proj, F.backbone.stages.3.1.transformer.2.attn.out_proj, F.backbone.stages.3.1.transformer.2.norm2, F.backbone.stages.3.1.transformer.2.mlp.fc1, F.backbone.stages.3.1.transformer.2.mlp.fc2, F.backbone.stages.3.1.transformer.3.norm1, F.backbone.stages.3.1.transformer.3.attn.qkv_proj, F.backbone.stages.3.1.transformer.3.attn.out_proj, F.backbone.stages.3.1.transformer.3.norm2, F.backbone.stages.3.1.transformer.3.mlp.fc1, F.backbone.stages.3.1.transformer.3.mlp.fc2, F.backbone.stages.3.1.norm, F.backbone.stages.3.1.conv_proj.conv, F.backbone.stages.3.1.conv_proj.bn, F.backbone.stages.4.0.conv1_1x1.conv
+[Freeze] Remaining trainable layers: F.backbone.stages.4.0.conv1_1x1.bn, F.backbone.stages.4.0.conv2_kxk.conv, F.backbone.stages.4.0.conv2_kxk.bn, F.backbone.stages.4.0.conv3_1x1.conv, F.backbone.stages.4.0.conv3_1x1.bn, F.backbone.stages.4.1.conv_kxk.conv, F.backbone.stages.4.1.conv_kxk.bn, F.backbone.stages.4.1.conv_1x1, F.backbone.stages.4.1.transformer.0.norm1, F.backbone.stages.4.1.transformer.0.attn.qkv_proj, F.backbone.stages.4.1.transformer.0.attn.out_proj, F.backbone.stages.4.1.transformer.0.norm2, F.backbone.stages.4.1.transformer.0.mlp.fc1, F.backbone.stages.4.1.transformer.0.mlp.fc2, F.backbone.stages.4.1.transformer.1.norm1, F.backbone.stages.4.1.transformer.1.attn.qkv_proj, F.backbone.stages.4.1.transformer.1.attn.out_proj, F.backbone.stages.4.1.transformer.1.norm2, F.backbone.stages.4.1.transformer.1.mlp.fc1, F.backbone.stages.4.1.transformer.1.mlp.fc2, F.backbone.stages.4.1.transformer.2.norm1, F.backbone.stages.4.1.transformer.2.attn.qkv_proj, F.backbone.stages.4.1.transformer.2.attn.out_proj, F.backbone.stages.4.1.transformer.2.norm2, F.backbone.stages.4.1.transformer.2.mlp.fc1, F.backbone.stages.4.1.transformer.2.mlp.fc2, F.backbone.stages.4.1.norm, F.backbone.stages.4.1.conv_proj.conv, F.backbone.stages.4.1.conv_proj.bn, B.bottleneck, B.bn
+[Quant] Disabled for frozen layers.
+
+=== Adapting to Product (1/3) - 3107 samples ===
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Eval] After domain Product: Product accuracy 81.38%
+[Eval] After domain Product: Clipart accuracy 49.47%
+[Eval] After domain Product: Art accuracy 65.02%
+
+=== Adapting to Clipart (2/3) - 3055 samples ===
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 13 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Eval] After domain Clipart: Product accuracy 79.43%
+[Eval] After domain Clipart: Clipart accuracy 52.82%
+[Eval] After domain Clipart: Art accuracy 62.28%
+
+=== Adapting to Art (3/3) - 1698 samples ===
+[Buffer] Removed 25 inconsistent samples.
+[Buffer] Removed 19 inconsistent samples.
+[Buffer] Removed 13 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Eval] After domain Art: Product accuracy 82.51%
+[Eval] After domain Art: Clipart accuracy 52.75%
+[Eval] After domain Art: Art accuracy 68.04%
+
+Accuracy matrix (rows=evaluation domain, cols=stage):
+Product: 81.38 79.43 82.51
+Clipart: 49.47 52.82 52.75
+Art: 65.02 62.28 68.04

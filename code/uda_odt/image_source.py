@@ -346,6 +346,18 @@ def train_source(args):
     netB = netB.to(memory_format=torch.channels_last)
     scaler = amp_grad_scaler(device, enabled=args.amp, halfp=args.halfp)
 
+    ckpt_f = args.output_dir_src / f"{args.net}_source_F.pt"
+    ckpt_b = args.output_dir_src / f"{args.net}_source_B.pt"
+    ckpt_c = args.output_dir_src / f"{args.net}_source_C.pt"
+    if args.start_from_ckp:
+        if ckpt_f.exists() and ckpt_b.exists() and ckpt_c.exists():
+            netF.load_state_dict(torch.load(ckpt_f, map_location=device))
+            netB.load_state_dict(torch.load(ckpt_b, map_location=device))
+            netC.load_state_dict(torch.load(ckpt_c, map_location=device))
+            print(f"[Checkpoint] Loaded source model weights from {args.output_dir_src}")
+        else:
+            print("[Checkpoint] start_from_ckp=True but one or more checkpoint files are missing. Training from scratch.")
+
     best_netF = copy.deepcopy(netF.state_dict())
     best_netB = copy.deepcopy(netB.state_dict())
     best_netC = copy.deepcopy(netC.state_dict())
@@ -459,12 +471,12 @@ def train_source(args):
                 best_netF = copy.deepcopy(netF.state_dict())
                 best_netB = copy.deepcopy(netB.state_dict())
                 best_netC = copy.deepcopy(netC.state_dict())
+                torch.save(best_netF, args.output_dir_src / f"{args.net}_source_F.pt")
+                torch.save(best_netB, args.output_dir_src / f"{args.net}_source_B.pt")
+                torch.save(best_netC, args.output_dir_src / f"{args.net}_source_C.pt")
 
     pbar.close()
-    torch.save(best_netF, args.output_dir_src / f"{args.net}_source_F.pt")
-    torch.save(best_netB, args.output_dir_src / f"{args.net}_source_B.pt")
-    torch.save(best_netC, args.output_dir_src / f"{args.net}_source_C.pt")
-
+    
     return netF, netB, netC
 
 
@@ -540,6 +552,7 @@ def parse_args():
     parser.add_argument("--smooth", type=float, default=0.1)
     parser.add_argument("--output", type=str, default="san")
     parser.add_argument("--da", type=str, default="uda", choices=["uda"])
+    parser.add_argument("--start_from_ckp", type=str2bool, default=False, help="start source training from saved best checkpoint")
     return parser.parse_args()
 
 

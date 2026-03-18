@@ -1,0 +1,14 @@
+
+Task: TV, Mean per-class accuracy = 44.64%
+aeroplane: 68.92%
+bicycle: 21.32%
+bus: 63.77%
+car: 70.52%
+horse: 66.72%
+knife: 2.60%
+motorcycle: 79.19%
+person: 7.62%
+plant: 36.23%
+skateboard: 29.77%
+train: 87.65%
+truck: 1.30%

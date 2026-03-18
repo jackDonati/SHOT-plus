@@ -1,0 +1,156 @@
+==========================================
+gpu_id:0
+s:0
+max_epoch:10
+batch_size:32
+worker:4
+dset:VISDA-C
+lr:0.001
+net:resnet50
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+train_again:True
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+class_num:12
+name_src:T
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/VISDA-C/T
+log_stem:resnet50_mb32_det
+
+Task: T, Iter:4286/42860; Mean per-class accuracy = 97.02%
+aeroplane: 99.53%
+bicycle: 99.58%
+bus: 95.08%
+car: 94.37%
+horse: 99.44%
+knife: 99.52%
+motorcycle: 97.36%
+person: 99.67%
+plant: 100.00%
+skateboard: 96.78%
+train: 92.85%
+truck: 90.07%
+Task: T, Iter:8572/42860; Mean per-class accuracy = 98.02%
+aeroplane: 99.53%
+bicycle: 99.58%
+bus: 95.98%
+car: 94.68%
+horse: 99.55%
+knife: 99.86%
+motorcycle: 98.45%
+person: 99.75%
+plant: 100.00%
+skateboard: 97.37%
+train: 95.19%
+truck: 96.24%
+Task: T, Iter:12858/42860; Mean per-class accuracy = 98.17%
+aeroplane: 99.73%
+bicycle: 99.72%
+bus: 97.12%
+car: 96.61%
+horse: 99.44%
+knife: 99.86%
+motorcycle: 98.22%
+person: 99.83%
+plant: 100.00%
+skateboard: 97.12%
+train: 97.35%
+truck: 93.00%
+Task: T, Iter:17144/42860; Mean per-class accuracy = 98.63%
+aeroplane: 99.86%
+bicycle: 99.44%
+bus: 96.58%
+car: 97.53%
+horse: 99.66%
+knife: 99.86%
+motorcycle: 99.14%
+person: 99.83%
+plant: 100.00%
+skateboard: 98.47%
+train: 97.90%
+truck: 95.30%
+Task: T, Iter:21430/42860; Mean per-class accuracy = 98.79%
+aeroplane: 99.86%
+bicycle: 99.72%
+bus: 97.06%
+car: 97.84%
+horse: 99.78%
+knife: 99.93%
+motorcycle: 98.57%
+person: 99.92%
+plant: 100.00%
+skateboard: 98.98%
+train: 97.78%
+truck: 96.03%
+Task: T, Iter:25716/42860; Mean per-class accuracy = 99.00%
+aeroplane: 99.93%
+bicycle: 99.72%
+bus: 98.14%
+car: 98.07%
+horse: 99.66%
+knife: 99.86%
+motorcycle: 99.26%
+person: 100.00%
+plant: 100.00%
+skateboard: 99.07%
+train: 98.27%
+truck: 96.03%
+Task: T, Iter:30002/42860; Mean per-class accuracy = 98.95%
+aeroplane: 99.93%
+bicycle: 99.58%
+bus: 97.72%
+car: 98.15%
+horse: 99.78%
+knife: 99.86%
+motorcycle: 99.31%
+person: 99.92%
+plant: 100.00%
+skateboard: 98.90%
+train: 98.83%
+truck: 95.40%
+Task: T, Iter:34288/42860; Mean per-class accuracy = 99.03%
+aeroplane: 100.00%
+bicycle: 99.72%
+bus: 98.20%
+car: 98.00%
+horse: 99.78%
+knife: 100.00%
+motorcycle: 99.14%
+person: 99.92%
+plant: 100.00%
+skateboard: 98.56%
+train: 98.83%
+truck: 96.24%
+Task: T, Iter:38574/42860; Mean per-class accuracy = 99.14%
+aeroplane: 99.93%
+bicycle: 99.72%
+bus: 98.20%
+car: 98.38%
+horse: 99.78%
+knife: 99.93%
+motorcycle: 99.26%
+person: 99.92%
+plant: 100.00%
+skateboard: 99.07%
+train: 98.46%
+truck: 97.07%
+Task: T, Iter:42860/42860; Mean per-class accuracy = 99.23%
+aeroplane: 99.86%
+bicycle: 99.72%
+bus: 98.68%
+car: 98.38%
+horse: 100.00%
+knife: 99.93%
+motorcycle: 99.43%
+person: 99.92%
+plant: 100.00%
+skateboard: 98.98%
+train: 99.01%
+truck: 96.87%

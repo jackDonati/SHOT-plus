@@ -1,0 +1,6 @@
+
+Task: RA, Accuracy = 66.96%
+
+Task: RC, Accuracy = 47.10%
+
+Task: RP, Accuracy = 78.80%

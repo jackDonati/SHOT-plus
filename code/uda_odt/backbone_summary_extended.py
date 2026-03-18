@@ -13,7 +13,7 @@ from network import BackboneFactory
 
 
 BACKBONES = [
-    "resnet18",
+    # "resnet18",
     # "resnet34",
     #"resnet50",
     # "resnet101",

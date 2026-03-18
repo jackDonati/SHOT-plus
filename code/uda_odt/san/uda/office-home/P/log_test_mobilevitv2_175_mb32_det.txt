@@ -1,0 +1,6 @@
+
+Task: PA, Accuracy = 50.93%
+
+Task: PC, Accuracy = 30.40%
+
+Task: PR, Accuracy = 73.97%

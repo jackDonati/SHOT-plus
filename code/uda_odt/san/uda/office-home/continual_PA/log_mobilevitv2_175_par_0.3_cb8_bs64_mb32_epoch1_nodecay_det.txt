@@ -1,0 +1,92 @@
+==========================================
+gpu_id:0
+s:2
+t:[0]
+max_epoch:1
+batch_size:32
+inference_batch_size:16
+worker:4
+dset:office-home
+lr:0.01
+net:mobilevitv2_175
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:None
+continual_batch_size:64
+class_buffer_size:8
+replay:None
+interval_batch:50
+class_num:65
+domain_names:['Art', 'Clipart', 'Product', 'RealWorld']
+target_sequence:[0]
+data_root:/content/ContinualUDA/data
+source_domain:Product
+name_src:P
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/office-home/P
+sequence_token:PA
+output_dir_seq:/content/ContinualUDA/uda_odt/san/uda/office-home/continual_PA
+savename:mobilevitv2_175_par_0.3_cb8_bs64_mb32_epoch1_nodecay_det
+
+
+=== Adapting to Art (1/1) - 2427 samples ===
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 12 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 13 inconsistent samples.
+[Buffer] Removed 14 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 16 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Eval] After domain Art: Art accuracy 67.70%
+
+Accuracy matrix (rows=evaluation domain, cols=stage):
+Art: 67.70

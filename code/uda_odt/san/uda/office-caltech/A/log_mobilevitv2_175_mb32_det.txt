@@ -1,0 +1,37 @@
+==========================================
+gpu_id:0
+s:0
+max_epoch:20
+batch_size:32
+worker:4
+dset:office-caltech
+lr:0.01
+net:mobilevitv2_175
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+train_again:True
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+start_from_ckp:False
+class_num:10
+name_src:A
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/office-caltech/A
+log_stem:mobilevitv2_175_mb32_det
+
+Task: A, Iter:52/520; Accuracy = 97.92%
+Task: A, Iter:104/520; Accuracy = 98.96%
+Task: A, Iter:156/520; Accuracy = 97.92%
+Task: A, Iter:208/520; Accuracy = 96.88%
+Task: A, Iter:260/520; Accuracy = 98.96%
+Task: A, Iter:312/520; Accuracy = 98.96%
+Task: A, Iter:364/520; Accuracy = 97.92%
+Task: A, Iter:416/520; Accuracy = 97.92%
+Task: A, Iter:468/520; Accuracy = 97.92%
+Task: A, Iter:520/520; Accuracy = 96.88%

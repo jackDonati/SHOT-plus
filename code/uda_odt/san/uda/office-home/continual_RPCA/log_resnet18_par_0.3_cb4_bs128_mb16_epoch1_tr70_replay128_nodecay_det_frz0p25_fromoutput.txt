@@ -1,0 +1,139 @@
+==========================================
+gpu_id:0
+s:3
+t:[2, 1, 0]
+max_epoch:1
+batch_size:16
+inference_batch_size:16
+worker:4
+dset:office-home
+lr:0.01
+net:resnet18
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:70
+continual_batch_size:128
+class_buffer_size:4
+replay:128
+interval_batch:30
+freeze_ratio:0.25
+quantize_frozen:False
+freeze_from:output
+class_num:65
+domain_names:['Art', 'Clipart', 'Product', 'RealWorld']
+target_sequence:[2, 1, 0]
+data_root:/content/ContinualUDA/data
+source_domain:RealWorld
+name_src:R
+output_dir_src:/content/ContinualUDA/uda_odt/san/uda/office-home/R
+sequence_token:RPCA
+output_dir_seq:/content/ContinualUDA/uda_odt/san/uda/office-home/continual_RPCA
+savename:resnet18_par_0.3_cb4_bs128_mb16_epoch1_tr70_replay128_nodecay_det_frz0p25_fromoutput
+
+[Freeze] Frozen 5/42 adaptable layers from the output side to get as close as possible to 2827088/11308352 trainable parameters (requested freeze_ratio=0.2500).
+[Freeze] Effective frozen trainable params: 2493184/11308352 (22.05%).
+[Freeze] Frozen layers: F.layer4.1.bn1, F.layer4.1.conv2, F.layer4.1.bn2, B.bottleneck, B.bn
+[Freeze] Remaining trainable layers: F.conv1, F.bn1, F.layer1.0.conv1, F.layer1.0.bn1, F.layer1.0.conv2, F.layer1.0.bn2, F.layer1.1.conv1, F.layer1.1.bn1, F.layer1.1.conv2, F.layer1.1.bn2, F.layer2.0.conv1, F.layer2.0.bn1, F.layer2.0.conv2, F.layer2.0.bn2, F.layer2.0.downsample.0, F.layer2.0.downsample.1, F.layer2.1.conv1, F.layer2.1.bn1, F.layer2.1.conv2, F.layer2.1.bn2, F.layer3.0.conv1, F.layer3.0.bn1, F.layer3.0.conv2, F.layer3.0.bn2, F.layer3.0.downsample.0, F.layer3.0.downsample.1, F.layer3.1.conv1, F.layer3.1.bn1, F.layer3.1.conv2, F.layer3.1.bn2, F.layer4.0.conv1, F.layer4.0.bn1, F.layer4.0.conv2, F.layer4.0.bn2, F.layer4.0.downsample.0, F.layer4.0.downsample.1, F.layer4.1.conv1
+[Quant] Disabled for frozen layers.
+
+=== Adapting to Product (1/3) - 3107 samples ===
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Eval] After domain Product: Product accuracy 74.55%
+[Eval] After domain Product: Clipart accuracy 39.47%
+[Eval] After domain Product: Art accuracy 54.05%
+
+=== Adapting to Clipart (2/3) - 3055 samples ===
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 17 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 12 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 12 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 8 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 7 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Eval] After domain Clipart: Product accuracy 71.02%
+[Eval] After domain Clipart: Clipart accuracy 43.51%
+[Eval] After domain Clipart: Art accuracy 51.58%
+
+=== Adapting to Art (3/3) - 1698 samples ===
+[Buffer] Removed 22 inconsistent samples.
+[Buffer] Removed 26 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 12 inconsistent samples.
+[Buffer] Removed 23 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 12 inconsistent samples.
+[Buffer] Removed 10 inconsistent samples.
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 9 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Eval] After domain Art: Product accuracy 73.42%
+[Eval] After domain Art: Clipart accuracy 44.35%
+[Eval] After domain Art: Art accuracy 56.52%
+
+Accuracy matrix (rows=evaluation domain, cols=stage):
+Product: 74.55 71.02 73.42
+Clipart: 39.47 43.51 44.35
+Art: 54.05 51.58 56.52
