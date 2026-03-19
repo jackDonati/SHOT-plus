@@ -2,6 +2,11 @@ code/data/office/office31/
 code/data/office-caltech/office_caltech_10/
 code/data/office-home/OfficeHomeDataset*
 code/data/VISDA-C/visda-c/
+code/data/paderborn_bearing/fft/
+code/data/paderborn_bearing/raw/
+code/data/paderborn_bearing/processed/
 *.jpg
 *.pt
 *.png
+*.npy   
+*.rar
