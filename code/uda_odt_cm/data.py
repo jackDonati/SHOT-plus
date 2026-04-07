@@ -6,7 +6,7 @@ from typing import Callable, Dict, List, Sequence, Tuple
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Subset
 
 __all__ = [
     "DomainImageDataset",
@@ -17,6 +17,8 @@ __all__ = [
     "domain_names_for_protocol",
     "domain_token",
     "class_names_for_protocol",
+    "sample_split_indices",
+    "stratified_split_indices",
 ]
 
 
@@ -318,11 +320,26 @@ class DomainImageDataset(Dataset):
 
         tensor = torch.from_numpy(window)
         if tensor.ndim == 1:
+            # [T] -> [C=1, H=1, W=T]
             tensor = tensor.view(1, 1, -1)
         elif tensor.ndim == 2:
-            # [1, N] -> [1, 1, N]
-            tensor = tensor.unsqueeze(1)
-        elif tensor.ndim != 3:
+            # Legacy [1, T] / [2, T] or [T, 1] / [T, 2].
+            if tensor.shape[0] in {1, 2}:
+                tensor = tensor.unsqueeze(1)  # [C, 1, T]
+            elif tensor.shape[1] in {1, 2}:
+                tensor = tensor.transpose(0, 1).unsqueeze(1)  # [C, 1, T]
+            else:
+                raise ValueError(f"Unsupported 2D window shape {tuple(tensor.shape)} in file {file_path}")
+        elif tensor.ndim == 3:
+            # Canonical: [C, 1, T]
+            if tensor.shape[0] in {1, 2} and tensor.shape[1] == 1:
+                pass
+            # Channel-last legacy: [1, T, C]
+            elif tensor.shape[0] == 1 and tensor.shape[2] in {1, 2}:
+                tensor = tensor.permute(2, 0, 1)  # [C, 1, T]
+            else:
+                raise ValueError(f"Unsupported 3D window shape {tuple(tensor.shape)} in file {file_path}")
+        else:
             raise ValueError(f"Unsupported window shape {tuple(tensor.shape)} in file {file_path}")
         return tensor.contiguous()
 
@@ -336,17 +353,37 @@ class DomainImageDataset(Dataset):
         return signal, target
 
 
-def _split_indices(length: int, train_ratio: float, seed: int) -> Tuple[List[int], List[int]]:
+def sample_split_indices(
+    targets: Sequence[int] | np.ndarray,
+    train_ratio: float,
+    seed: int,
+) -> Tuple[List[int], List[int]]:
+    """Random split over sample indices (windows), independent of file/codes."""
+    y = np.asarray(targets, dtype=np.int64)
+    length = int(y.size)
     if length == 0:
         return [], []
     if length == 1:
         return [0], [0]
-    ratio = min(max(train_ratio, 0.0), 1.0)
+
+    ratio = float(min(max(train_ratio, 0.0), 1.0))
     generator = torch.Generator().manual_seed(seed)
-    indices = torch.randperm(length, generator=generator).tolist()
-    train_size = int(length * ratio)
-    train_size = min(max(train_size, 1), length - 1)
-    return indices[:train_size], indices[train_size:]
+    perm = torch.randperm(length, generator=generator).tolist()
+    train_size = int(round(length * ratio))
+    train_size = max(1, min(train_size, length - 1))
+    train_idx = perm[:train_size]
+    test_idx = perm[train_size:]
+
+    if not test_idx:
+        test_idx = list(train_idx)
+    if not train_idx:
+        train_idx = list(test_idx)
+
+    return train_idx, test_idx
+
+
+# Backward-compatible alias kept for existing call sites.
+stratified_split_indices = sample_split_indices
 
 
 def create_domain_loaders(
@@ -370,12 +407,16 @@ def create_domain_loaders(
     source_files = files_by_domain[source_domain]
     target_files = files_by_domain[target_domain]
 
-    tr_idx, te_idx = _split_indices(len(source_files), train_ratio, seed)
-    source_tr_files = [source_files[i] for i in tr_idx]
-    source_te_files = [source_files[i] for i in te_idx]
-
-    source_tr = DomainImageDataset(source_tr_files, class_to_idx, transform=train_transform)
-    source_te = DomainImageDataset(source_te_files, class_to_idx, transform=eval_transform)
+    source_base = DomainImageDataset(source_files, class_to_idx, transform=None)
+    tr_idx, te_idx = sample_split_indices(source_base.targets, train_ratio, seed)
+    source_tr = Subset(
+        DomainImageDataset(source_files, class_to_idx, transform=train_transform),
+        tr_idx,
+    )
+    source_te = Subset(
+        DomainImageDataset(source_files, class_to_idx, transform=eval_transform),
+        te_idx,
+    )
     target_te = DomainImageDataset(target_files, class_to_idx, transform=eval_transform)
 
     common = dict(num_workers=num_workers, pin_memory=pin_memory, persistent_workers=False)

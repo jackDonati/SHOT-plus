@@ -13,11 +13,13 @@ from network import BackboneFactory
 
 BACKBONES = [
     "vgg6",
+    "cnn1",
+    "cnn2",
 ]
 
 INPUT_SPECS = [
     ("processed", (1, 1, 1, 2048)),
-    ("fft", (1, 1, 1025, 2)),
+    ("fft", (1, 2, 1, 1025)),
 ]
 
 

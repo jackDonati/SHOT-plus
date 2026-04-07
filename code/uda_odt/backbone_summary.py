@@ -14,9 +14,9 @@ from network import BackboneFactory
 
 
 BACKBONES = [
-    "resnet18",
+    #"resnet18",
     #"resnet34",
-    "resnet50",
+    #"resnet50",
     "resnet101",
     #"resnet152",
     #"vgg11",
@@ -27,8 +27,8 @@ BACKBONES = [
     # "vgg13bn",
     # "vgg16bn",
     # "vgg19bn",
-    "mobilevitv2_175",
-    "mobilevitv2_200",
+    #"mobilevitv2_175",
+    #"mobilevitv2_200",
 ]
 
 

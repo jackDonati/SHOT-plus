@@ -14,7 +14,7 @@ from scipy.io import loadmat
 # =========================
 # Hard-coded hyperparameters
 # =========================
-WINDOW_SIZE = 2048  # N
+WINDOW_SIZE = 16384  # N
 OVERLAP = 0  # overlap in samples between consecutive windows
 OUTPUT_DTYPE = np.float32
 
@@ -125,12 +125,13 @@ def _window_signal(signal: np.ndarray, window_size: int, overlap: int) -> np.nda
         signal = signal.reshape(-1)
 
     if signal.size < window_size:
-        return np.empty((0, 1, window_size), dtype=OUTPUT_DTYPE)
+        return np.empty((0, 1, 1, window_size), dtype=OUTPUT_DTYPE)
 
     step = window_size - overlap
     windows = sliding_window_view(signal, window_size)[::step]
     windows = np.ascontiguousarray(windows, dtype=OUTPUT_DTYPE)
-    return windows[:, np.newaxis, :]
+    # PyTorch-friendly Conv2d layout: [K, C=1, H=1, W=T]
+    return windows[:, np.newaxis, np.newaxis, :]
 
 
 def main() -> None:
@@ -190,7 +191,7 @@ def main() -> None:
                 if domain_batches[domain]:
                     domain_array = np.concatenate(domain_batches[domain], axis=0)
                 else:
-                    domain_array = np.empty((0, 1, WINDOW_SIZE), dtype=OUTPUT_DTYPE)
+                    domain_array = np.empty((0, 1, 1, WINDOW_SIZE), dtype=OUTPUT_DTYPE)
                 domain_array = domain_array.astype(OUTPUT_DTYPE, copy=False)
 
                 output_path = PROCESSED_DIR / domain / f"{rar_path.stem}.npy"

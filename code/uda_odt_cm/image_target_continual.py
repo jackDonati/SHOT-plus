@@ -4,6 +4,7 @@ import argparse
 import math
 import os
 import random
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
@@ -15,23 +16,36 @@ import torch.nn.functional as F
 import torch.optim as optim
 from scipy.spatial.distance import cdist
 from sklearn.metrics import confusion_matrix
-from torch.utils.data import DataLoader, Dataset, TensorDataset
+from torch.utils.data import DataLoader, Dataset, Subset, TensorDataset
 from tqdm import tqdm
 
-from data import (
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_CODE_DIR = _SCRIPT_DIR.parent
+if str(_CODE_DIR) not in sys.path:
+    sys.path.insert(0, str(_CODE_DIR))
+
+from uda_odt_cm.data import (
     DomainImageDataset,
     build_transforms,
     class_names_for_protocol,
     collect_domain_files,
     domain_names_for_protocol,
     domain_token,
+    sample_split_indices,
 )
-from loss import entropy
-from network import BackboneFactory, feat_bottleneck, feat_classifier
+from uda_odt_cm.loss import entropy
+from uda_odt_cm import network as network_module
+from uda_odt_cm.network import BackboneFactory, feat_bottleneck, feat_classifier
 
 
 LR_GAMMA = 10.0
 LR_POWER = 0.75
+AVAILABLE_BACKBONES = getattr(
+    network_module,
+    "AVAILABLE_BACKBONES",
+    ("vgg6", "cnn1", "cnn2", "cnn3", "cnn4"),
+)
+_ACTIVE_PROGRESS_BAR = None
 
 
 def str2bool(value: str | bool) -> bool:
@@ -143,6 +157,10 @@ def _sorted_class_names(class_to_idx: Dict[str, int]) -> List[str]:
     return [name for name, _ in sorted(class_to_idx.items(), key=lambda item: item[1])]
 
 
+def _source_ckpt_path(args, head: str) -> Path:
+    return args.output_dir_src / f"{args.net}_source_{head}_{args.domain_protocol}_{args.class_protocol}.pt"
+
+
 def _format_visda_per_class(
     all_label: torch.Tensor,
     predict: torch.Tensor,
@@ -244,29 +262,29 @@ def half_precision_or_none(value: str | None) -> str | None:
 
 
 def _split_files(
-    files: Sequence[Path],
+    targets: Sequence[int] | np.ndarray,
     train_split: int | None,
     seed: int,
-) -> Tuple[List[Path], List[Path]]:
-    files = list(files)
-    if not files:
+) -> Tuple[List[int], List[int]]:
+    targets = np.asarray(targets, dtype=np.int64)
+    if targets.size == 0:
         return [], []
     if train_split is None:
-        return files, files
+        all_indices = list(range(int(targets.size)))
+        return all_indices, all_indices
 
     train_ratio = max(1, min(99, train_split)) / 100.0
-    generator = torch.Generator()
-    generator.manual_seed(seed)
-    indices = torch.randperm(len(files), generator=generator).tolist()
-    train_size = max(1, int(len(files) * train_ratio))
-    train_indices = indices[:train_size]
-    test_indices = indices[train_size:]
-    if not test_indices:
-        test_indices = indices[:1]
+    return sample_split_indices(targets, train_ratio, seed)
 
-    train_files = [files[i] for i in train_indices]
-    test_files = [files[i] for i in test_indices]
-    return train_files, test_files
+
+def _dataset_targets(dataset: Dataset) -> np.ndarray:
+    if isinstance(dataset, DomainImageDataset):
+        return dataset.targets
+    if isinstance(dataset, Subset):
+        parent_targets = _dataset_targets(dataset.dataset)
+        subset_indices = np.asarray(dataset.indices, dtype=np.int64)
+        return parent_targets[subset_indices]
+    raise TypeError(f"Unsupported dataset type for target extraction: {type(dataset)}")
 
 
 @dataclass(eq=False)
@@ -285,7 +303,7 @@ class DomainStream:
     name: str
     original_index: int
     seq_pos: int
-    train_dataset: DomainImageDataset
+    train_dataset: Dataset
     test_loader: DataLoader
     train_length: int
     num_cont_batches: int
@@ -346,9 +364,16 @@ class ReplayBuffer:
             return list(pool)
         return self._rng.sample(pool, amount)
 
-    def update_domain(self, domain_pos: int, new_records: List[SampleRecord]) -> None:
+    def update_domain(self, domain_pos: int, new_records: List[SampleRecord]) -> Dict[str, object]:
+        stats: Dict[str, object] = {
+            "before_size": sum(len(self._storage[(domain_pos, class_idx)]) for class_idx in range(self.class_num)),
+            "after_size": 0,
+            "inserted": 0,
+            "replaced": 0,
+            "per_class": [],
+        }
         if self.class_buffer_size == 0:
-            return
+            return stats
 
         grouped_new: Dict[int, List[SampleRecord]] = {c: [] for c in range(self.class_num)}
         for record in new_records:
@@ -359,23 +384,93 @@ class ReplayBuffer:
         for class_idx in range(self.class_num):
             bucket_key = (domain_pos, class_idx)
             current_bucket = self._storage[bucket_key]
+            before_size = len(current_bucket)
             candidates = grouped_new.get(class_idx, [])
+            assigned_new = len(candidates)
             candidates = [
                 rec
                 for rec in candidates
                 if rec.softmax is not None and int(rec.softmax.argmax().item()) == rec.pseudo_label
             ]
+            consistent_new = len(candidates)
             candidates.sort(key=lambda rec: rec.confidence, reverse=True)
-            take: List[SampleRecord] = candidates[: self.class_buffer_size]
-            remaining_slots = self.class_buffer_size - len(take)
+            selected_new = candidates[: self.class_buffer_size]
+            inserted_new = len(selected_new)
+            take: List[SampleRecord] = list(selected_new)
+            remaining_slots = self.class_buffer_size - inserted_new
+            retained_old = 0
             if remaining_slots > 0 and current_bucket:
                 taken_ids = {id(record) for record in take}
                 fill_candidates = [
                     rec for rec in current_bucket if id(rec) not in taken_ids and rec.softmax is not None
                 ]
                 fill = self._rng_sample(fill_candidates, remaining_slots)
+                retained_old = len(fill)
                 take.extend(fill)
+            replaced_old = max(0, before_size - retained_old)
             self._storage[bucket_key] = take
+
+            after_size = len(take)
+            stats["after_size"] = int(stats["after_size"]) + after_size
+            stats["inserted"] = int(stats["inserted"]) + inserted_new
+            stats["replaced"] = int(stats["replaced"]) + replaced_old
+            per_class = stats["per_class"]
+            if isinstance(per_class, list):
+                per_class.append(
+                    {
+                        "class_idx": class_idx,
+                        "before_size": before_size,
+                        "after_size": after_size,
+                        "assigned_new": assigned_new,
+                        "consistent_new": consistent_new,
+                        "inserted_new": inserted_new,
+                        "retained_old": retained_old,
+                        "replaced_old": replaced_old,
+                    }
+                )
+        return stats
+
+
+def format_buffer_update_log(
+    domain_name: str,
+    continual_batch_idx: int,
+    num_cont_batches: int,
+    stats: Dict[str, object],
+) -> str:
+    per_class_stats = stats.get("per_class", [])
+    per_class_parts: List[str] = []
+    if isinstance(per_class_stats, list):
+        for entry in per_class_stats:
+            if not isinstance(entry, dict):
+                continue
+            per_class_parts.append(
+                "c{class_idx}: +{inserted_new}, -{replaced_old}, keep {retained_old}, "
+                "valid {consistent_new}/{assigned_new}".format(**entry)
+            )
+    details = "; ".join(per_class_parts) if per_class_parts else "no class updates"
+    return (
+        f"[Buffer] {domain_name} continual batch {continual_batch_idx}/{num_cont_batches} - "
+        f"inserted {int(stats.get('inserted', 0))}, replaced {int(stats.get('replaced', 0))}, "
+        f"size {int(stats.get('before_size', 0))}->{int(stats.get('after_size', 0))} | {details}"
+    )
+
+
+def format_pseudolabel_trace_log(
+    domain_name: str,
+    continual_batch_idx: int,
+    num_cont_batches: int,
+    trace: Sequence[Tuple[str, float]],
+) -> str:
+    details = " | ".join(f"{stage} {accuracy:.2f}%" for stage, accuracy in trace)
+    return f"[PseudoTrace] {domain_name} continual batch {continual_batch_idx}/{num_cont_batches} - {details}"
+
+
+def format_interval_log_header(
+    domain_name: str,
+    continual_batch_idx: int,
+    num_cont_batches: int,
+) -> str:
+    return f"\n===== {domain_name} continual batch {continual_batch_idx}/{num_cont_batches} ====="
 
 
 class RecordImageDataset(Dataset):
@@ -398,7 +493,7 @@ def _records_from_indices(
     labels: torch.Tensor,
     indices: torch.Tensor,
     domain_pos: int,
-    train_dataset: DomainImageDataset,
+    train_dataset: Dataset,
 ) -> List[SampleRecord]:
     records: List[SampleRecord] = []
     labels_list = labels.tolist()
@@ -496,9 +591,9 @@ def assign_pseudo_labels(
     netC,
     device: torch.device,
     args,
-) -> np.ndarray:
+) -> Tuple[np.ndarray, List[Tuple[str, float]]]:
     if not records:
-        return np.array([], dtype=np.int64)
+        return np.array([], dtype=np.int64), []
 
     all_fea, all_output = _run_inference(
         records,
@@ -514,6 +609,21 @@ def assign_pseudo_labels(
     )
     probabilities = torch.softmax(all_output, dim=1)
     _, predict = torch.max(probabilities, 1)
+    predict_np = predict.numpy()
+    trace: List[Tuple[str, float]] = []
+
+    trace_count = min(
+        getattr(args, "_pseudo_trace_new_count", 0),
+        len(predict_np),
+        len(getattr(args, "_pseudo_trace_new_gt", [])),
+    )
+    if getattr(args, "_pseudo_trace_enabled", False) and trace_count > 0:
+        trace.append(
+            (
+                "target-model argmax",
+                float((predict_np[:trace_count] == args._pseudo_trace_new_gt[:trace_count]).mean() * 100.0),
+            )
+        )
 
     if args.distance == "cosine":
         all_fea = torch.cat((all_fea, torch.ones(all_fea.size(0), 1)), dim=1)
@@ -521,10 +631,11 @@ def assign_pseudo_labels(
 
     all_fea_np = all_fea.float().cpu().numpy()
     aff = probabilities.float().cpu().numpy()
-    predict_np = predict.numpy()
     K = aff.shape[1]
 
-    for _ in range(2):
+    num_refinement_iters = 1 if args.skip_second_centroid_refinement else 2
+
+    for refine_idx in range(num_refinement_iters):
         initc = aff.transpose().dot(all_fea_np)
         initc = initc / (1e-8 + aff.sum(axis=0)[:, None])
         cls_count = np.eye(K)[predict_np].sum(axis=0)
@@ -535,8 +646,43 @@ def assign_pseudo_labels(
         pred_label = dd.argmin(axis=1)
         predict_np = labelset[pred_label]
         aff = np.eye(K)[predict_np]
+        if getattr(args, "_pseudo_trace_enabled", False) and trace_count > 0:
+            trace.append(
+                (
+                    f"clustering iter {refine_idx + 1}",
+                    float((predict_np[:trace_count] == args._pseudo_trace_new_gt[:trace_count]).mean() * 100.0),
+                )
+            )
 
-    return predict_np.astype(np.int64)
+    return predict_np.astype(np.int64), trace
+
+
+def predict_classifier_labels(
+    records: List[SampleRecord],
+    netF,
+    netB,
+    netC,
+    device: torch.device,
+    args,
+    *,
+    seed_components: Sequence[int],
+) -> np.ndarray:
+    if not records:
+        return np.array([], dtype=np.int64)
+
+    _, logits = _run_inference(
+        records,
+        netF,
+        netB,
+        netC,
+        device,
+        args.inference_batch_size,
+        args.eval_transform,
+        compose_seed(args.seed, *seed_components),
+        args.amp,
+        args.halfp,
+    )
+    return logits.argmax(dim=1).cpu().numpy().astype(np.int64)
 
 
 def refresh_soft_labels(
@@ -594,7 +740,10 @@ def estimate_total_updates(domains: Sequence[DomainStream], args) -> int:
 
 
 def log_and_print(args, message: str) -> None:
-    print(message)
+    if _ACTIVE_PROGRESS_BAR is not None:
+        _ACTIVE_PROGRESS_BAR.write(message)
+    else:
+        print(message)
     args.out_file.write(message + "\n")
     args.out_file.flush()
 
@@ -620,20 +769,24 @@ def prepare_domain_streams(
     for seq_pos, domain_index in enumerate(args.target_sequence):
         domain_name = domain_names[domain_index]
         files = files_by_domain[domain_name]
-        train_files, test_files = _split_files(files, args.train_split, seed=args.seed + seq_pos)
-        train_dataset = DomainImageDataset(
-            train_files,
+        train_base_dataset = DomainImageDataset(
+            files,
             class_to_idx,
             transform=None,
             return_index=True,
             class_protocol=args.class_protocol,
         )
-        test_dataset = DomainImageDataset(
-            test_files,
-            class_to_idx,
-            transform=args.eval_transform,
-            return_index=True,
-            class_protocol=args.class_protocol,
+        train_indices, test_indices = _split_files(train_base_dataset.targets, args.train_split, seed=args.seed + seq_pos)
+        train_dataset = Subset(train_base_dataset, train_indices)
+        test_dataset = Subset(
+            DomainImageDataset(
+                files,
+                class_to_idx,
+                transform=args.eval_transform,
+                return_index=True,
+                class_protocol=args.class_protocol,
+            ),
+            test_indices,
         )
         test_loader = DataLoader(
             test_dataset,
@@ -702,14 +855,43 @@ def continual_adaptation(args, device: torch.device) -> None:
     netF = netF.to(memory_format=torch.channels_last)
     netB = netB.to(memory_format=torch.channels_last)
 
-    netF.load_state_dict(torch.load(args.output_dir_src / f"{args.net}_source_F.pt", map_location=device))
-    netB.load_state_dict(torch.load(args.output_dir_src / f"{args.net}_source_B.pt", map_location=device))
-    netC.load_state_dict(torch.load(args.output_dir_src / f"{args.net}_source_C.pt", map_location=device))
+    source_f_state = torch.load(_source_ckpt_path(args, "F"), map_location=device)
+    source_b_state = torch.load(_source_ckpt_path(args, "B"), map_location=device)
+    source_c_state = torch.load(_source_ckpt_path(args, "C"), map_location=device)
+
+    netF.load_state_dict(source_f_state)
+    netB.load_state_dict(source_b_state)
+    netC.load_state_dict(source_c_state)
     netC.eval()
     for param in netC.parameters():
         param.requires_grad = False
 
+    source_netF = _build_backbone(args.net).to(device)
+    source_netB = feat_bottleneck(
+        feature_dim=source_netF.in_features,
+        bottleneck_dim=args.bottleneck,
+        type=args.classifier,
+    ).to(device)
+    source_netC = feat_classifier(
+        class_num=args.class_num,
+        bottleneck_dim=args.bottleneck,
+        type=args.layer,
+    ).to(device)
+    source_netF = source_netF.to(memory_format=torch.channels_last)
+    source_netB = source_netB.to(memory_format=torch.channels_last)
+    source_netF.load_state_dict(source_f_state)
+    source_netB.load_state_dict(source_b_state)
+    source_netC.load_state_dict(source_c_state)
+    source_netF.eval()
+    source_netB.eval()
+    source_netC.eval()
+    for module in (source_netF, source_netB, source_netC):
+        for param in module.parameters():
+            param.requires_grad = False
+
+    global _ACTIVE_PROGRESS_BAR
     progress_bar = tqdm(total=est_total_updates, dynamic_ncols=True, desc="Continual SHOT")
+    _ACTIVE_PROGRESS_BAR = progress_bar
     acc_matrix = np.full((len(streams), len(streams)), np.nan, dtype=np.float32)
 
     for domain_pos, domain in enumerate(streams):
@@ -718,13 +900,23 @@ def continual_adaptation(args, device: torch.device) -> None:
         scaler = amp_grad_scaler(device, enabled=args.amp, halfp=args.halfp)
         domain_iter = 0
         domain_max_iter = estimate_domain_updates(domain, args, len(buffer))
+        feature_lr = args.lr * args.lr_decay1 if args.lr_decay1 > 0 else 0.0
+        bottleneck_lr = args.lr * args.lr_decay2 if args.lr_decay2 > 0 else 0.0
 
         log_and_print(
             args,
             f"\n=== Adapting to {domain.name} ({domain_pos + 1}/{len(streams)}) - {domain.train_length} samples ===",
         )
+        log_and_print(
+            args,
+            f"[Optim] feature_lr={feature_lr:.2e}, bottleneck_lr={bottleneck_lr:.2e}, "
+            f"continual_batch_size={args.continual_batch_size}, replay={args.replay}, "
+            f"class_buffer_size={args.class_buffer_size}",
+        )
+        pre_acc, _ = cal_acc(domain.test_loader, netF, netB, netC, device, False)
+        log_and_print(args, f"[Eval] Before adaptation on {domain.name}: accuracy {pre_acc:.2f}%")
 
-        stream_targets = torch.tensor(domain.train_dataset.targets, dtype=torch.long)
+        stream_targets = torch.tensor(_dataset_targets(domain.train_dataset), dtype=torch.long)
         stream_indices = torch.arange(len(domain.train_dataset), dtype=torch.long)
         stream_dataset = TensorDataset(stream_targets, stream_indices)
         stream_loader = DataLoader(
@@ -742,11 +934,79 @@ def continual_adaptation(args, device: torch.device) -> None:
                 continue
             continual_batch_idx += 1
             records_new = _records_from_indices(labels, indices, domain_pos, domain.train_dataset)
+            current_batch_gt = np.asarray([record.gt_label for record in records_new], dtype=np.int64)
             replay_records = buffer.sample(args.replay)
             union_records = records_new + replay_records
-            pseudo_labels = assign_pseudo_labels(union_records, netF, netB, netC, device, args)
+            should_log_pseudo = continual_batch_idx == 1 or (
+                args.interval_batch and args.interval_batch > 0 and continual_batch_idx % args.interval_batch == 0
+            )
+
+            args._pseudo_trace_enabled = args.log_pseudolabel_refinement_accuracy and should_log_pseudo
+            args._pseudo_trace_new_count = len(records_new)
+            args._pseudo_trace_new_gt = current_batch_gt
+
+            if args.force_source_pseudolabels:
+                pseudo_trace: List[Tuple[str, float]] = []
+                if args._pseudo_trace_enabled:
+                    _, pseudo_trace = assign_pseudo_labels(union_records, netF, netB, netC, device, args)
+                pseudo_labels = predict_classifier_labels(
+                    union_records,
+                    source_netF,
+                    source_netB,
+                    source_netC,
+                    device,
+                    args,
+                    seed_components=(43, domain_pos, continual_batch_idx, len(union_records)),
+                )
+            else:
+                pseudo_labels, pseudo_trace = assign_pseudo_labels(union_records, netF, netB, netC, device, args)
             for record, label in zip(union_records, pseudo_labels):
                 record.pseudo_label = int(label)
+
+            current_batch_pseudo = np.asarray(pseudo_labels[: len(records_new)], dtype=np.int64)
+            current_batch_pseudo_acc = float((current_batch_pseudo == current_batch_gt).mean() * 100.0)
+            if should_log_pseudo:
+                log_and_print(
+                    args,
+                    format_interval_log_header(
+                        domain.name,
+                        continual_batch_idx,
+                        domain.num_cont_batches,
+                    ),
+                )
+                if args.log_pseudolabel_refinement_accuracy and pseudo_trace:
+                    log_and_print(
+                        args,
+                        format_pseudolabel_trace_log(
+                            domain.name,
+                            continual_batch_idx,
+                            domain.num_cont_batches,
+                            pseudo_trace,
+                        ),
+                    )
+                source_batch_acc_str = ""
+                if args.log_source_batch_accuracy:
+                    source_batch_pred = predict_classifier_labels(
+                        records_new,
+                        source_netF,
+                        source_netB,
+                        source_netC,
+                        device,
+                        args,
+                        seed_components=(47, domain_pos, continual_batch_idx, len(records_new)),
+                    )
+                    source_batch_acc = float((source_batch_pred == current_batch_gt).mean() * 100.0)
+                    source_batch_acc_str = f" | source-model classifier accuracy {source_batch_acc:.2f}%"
+                log_and_print(
+                    args,
+                    f"[Pseudo] {domain.name} continual batch {continual_batch_idx}/{domain.num_cont_batches} - "
+                    f"current batch pseudo-label accuracy {current_batch_pseudo_acc:.2f}%"
+                    f"{source_batch_acc_str}",
+                )
+
+            args._pseudo_trace_enabled = False
+            args._pseudo_trace_new_count = 0
+            args._pseudo_trace_new_gt = np.empty((0,), dtype=np.int64)
 
             if args.max_epoch > 0 and union_records:
                 if args.lr_scope == "session":
@@ -820,7 +1080,16 @@ def continual_adaptation(args, device: torch.device) -> None:
             dropped = buffer.drop_inconsistent()
             if dropped > 0:
                 log_and_print(args, f"[Buffer] Removed {dropped} inconsistent samples.")
-            buffer.update_domain(domain_pos, records_new)
+            buffer_update_stats = buffer.update_domain(domain_pos, records_new)
+            log_and_print(
+                args,
+                format_buffer_update_log(
+                    domain.name,
+                    continual_batch_idx,
+                    domain.num_cont_batches,
+                    buffer_update_stats,
+                ),
+            )
 
             if args.interval_batch and args.interval_batch > 0 and continual_batch_idx % args.interval_batch == 0:
                 acc, _ = cal_acc(domain.test_loader, netF, netB, netC, device, False)
@@ -841,6 +1110,7 @@ def continual_adaptation(args, device: torch.device) -> None:
             torch.save(netC.state_dict(), args.output_dir_seq / f"{args.net}_target_C_{suffix}.pt")
 
     progress_bar.close()
+    _ACTIVE_PROGRESS_BAR = None
     log_and_print(args, "\nAccuracy matrix (rows=evaluation domain, cols=stage):")
 
     for row_idx, eval_stream in enumerate(streams):
@@ -876,13 +1146,19 @@ def parse_args():
     parser.add_argument(
         "--inference_batch_size",
         type=int,
-        default=16,
+        default=32,
         help="mini-batch size used only for pseudo-label and softmax inference",
     )
     parser.add_argument("--worker", type=int, default=2, help="number of dataloader workers")
     parser.add_argument("--dset", type=str, default="processed", choices=["processed", "fft"])
     parser.add_argument("--lr", type=float, default=1e-2, help="learning rate")
-    parser.add_argument("--net", type=str, default="vgg6", help="custom backbones (default: vgg6)")
+    parser.add_argument(
+        "--net",
+        type=str,
+        default="vgg6",
+        choices=AVAILABLE_BACKBONES,
+        help=f"backbone ({', '.join(AVAILABLE_BACKBONES)})",
+    )
     parser.add_argument("--seed", type=int, default=2020, help="random seed")
     parser.add_argument("--deterministic", type=str2bool, default=True, help="enable deterministic execution")
     parser.add_argument("--amp", type=str2bool, default=False, help="enable mixed precision")
@@ -894,7 +1170,31 @@ def parse_args():
     )
     parser.add_argument("--gent", type=str2bool, default=True)
     parser.add_argument("--ent", type=str2bool, default=True)
-    parser.add_argument("--threshold", type=int, default=0)
+    parser.add_argument(
+        "--log_source_batch_accuracy",
+        type=str2bool,
+        default=True,
+        help="log source-model classifier accuracy on the same new-batch samples used for pseudo-label accuracy",
+    )
+    parser.add_argument(
+        "--force_source_pseudolabels",
+        type=str2bool,
+        default=False,
+        help="force pseudo-labels to be the predictions of the initial frozen source model",
+    )
+    parser.add_argument(
+        "--log_pseudolabel_refinement_accuracy",
+        type=str2bool,
+        default=True,
+        help="log target-model argmax and every clustering refinement accuracy on the same new-batch samples",
+    )
+    parser.add_argument(
+        "--skip_second_centroid_refinement",
+        type=str2bool,
+        default=True,
+        help="stop pseudo-label clustering after the first centroid refinement iteration",
+    )
+    parser.add_argument("--threshold", type=int, default=-1)
     parser.add_argument("--cls_par", type=float, default=0.3)
     parser.add_argument("--ent_par", type=float, default=1.0)
     parser.add_argument("--lr_decay1", type=float, default=0.1)
@@ -922,23 +1222,23 @@ def parse_args():
         default=None,
         help="percentage of samples for continual training (e.g., 70 -> 70%% train / 30%% test)",
     )
-    parser.add_argument("--continual_batch_size", type=int, default=32, help="size of each continual batch")
+    parser.add_argument("--continual_batch_size", type=int, default=64, help="size of each continual batch")
     parser.add_argument(
         "--class_buffer_size",
         type=int,
-        default=4,
+        default=10,
         help="slots per class per target domain inside the replay buffer",
     )
     parser.add_argument(
         "--replay",
         type=int_or_none,
-        default=128,
+        default=None,
         help="number of replay samples to mix at each continual batch (None -> use entire buffer)",
     )
     parser.add_argument(
         "--interval_batch",
         type=int,
-        default=10,
+        default=50,
         help="evaluate the current domain every N continual batches",
     )
     parser.add_argument(
@@ -1019,7 +1319,7 @@ def main() -> None:
     args.output_dir_src = source_output_base / args.da / args.dset / args.name_src
 
     target_output_base = (base_dir / args.output).resolve()
-    sequence_token = args.name_src + "_" + "".join(domain_token(domain_names[idx]) for idx in args.target_sequence)
+    sequence_token = args.name_src + "_" + "-".join(domain_token(domain_names[idx]) for idx in args.target_sequence)
     args.sequence_token = sequence_token
     args.output_dir_seq = target_output_base / args.da / args.dset / f"continual_{sequence_token}"
     args.output_dir_seq.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,135 @@
+==========================================
+gpu_id:0
+s:0
+t:[2]
+max_epoch:1
+batch_size:32
+inference_batch_size:32
+worker:2
+dset:fft
+lr:0.0001
+net:cnn3
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+log_source_batch_accuracy:True
+force_source_pseudolabels:False
+log_pseudolabel_refinement_accuracy:True
+pseudo_refine_iters:1
+pseudo_support_ratio:0.4
+pseudo_support_min:3
+pseudo_support_max:10
+pseudo_support_weight_power:2.0
+pseudo_support_fallback_topk:3
+skip_second_centroid_refinement:True
+threshold:-1
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:None
+continual_batch_size:64
+class_buffer_size:10
+replay:None
+interval_batch:5
+domain_protocol:per_condition
+class_protocol:5cl
+class_num:5
+domain_names:['N15_M07_F10', 'N15_M01_F10', 'N15_M07_F04', 'N09_M07_F10']
+target_sequence:[2]
+data_root:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\data
+source_domain:N15_M07_F10
+name_src:N15M07F10
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\fft\N15M07F10
+sequence_token:N15M07F10_N15M07F04
+output_dir_seq:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\fft\continual_N15M07F10_N15M07F04
+savename:cnn3_par_0.3_cb10_bs64_mb32_epoch1_v2hyb_nodecay_det
+
+
+=== Adapting to N15_M07_F04 (1/1) - 72688 samples ===
+[Optim] feature_lr=1.00e-05, bottleneck_lr=1.00e-04, continual_batch_size=64, replay=None, class_buffer_size=10
+[Eval] Before adaptation on N15_M07_F04: accuracy 69.39%
+
+===== N15_M07_F04 continual batch 1/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 1/1136 - target-model argmax 67.19% | clustering iter 1 57.81%
+[Pseudo] N15_M07_F04 continual batch 1/1136 - current batch pseudo-label accuracy 57.81% | source-model classifier accuracy 67.19%
+[Buffer] N15_M07_F04 continual batch 1/1136 - inserted 38, replaced 0, size 0->38 | c0: +9, -0, keep 0, valid 9/9; c1: +7, -0, keep 0, valid 7/8; c2: +5, -0, keep 0, valid 5/9; c3: +10, -0, keep 0, valid 17/17; c4: +7, -0, keep 0, valid 7/21
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 2/1136 - inserted 28, replaced 13, size 35->50 | c0: +5, -3, keep 5, valid 8/8; c1: +5, -1, keep 5, valid 5/7; c2: +5, -0, keep 5, valid 5/7; c3: +7, -7, keep 3, valid 14/18; c4: +6, -2, keep 4, valid 7/24
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 3/1136 - inserted 19, replaced 17, size 48->50 | c0: +5, -4, keep 5, valid 11/11; c1: +3, -3, keep 7, valid 7/10; c2: +5, -4, keep 5, valid 8/10; c3: +3, -3, keep 7, valid 14/15; c4: +3, -3, keep 7, valid 10/18
+[Buffer] N15_M07_F04 continual batch 4/1136 - inserted 14, replaced 14, size 50->50 | c0: +3, -3, keep 7, valid 11/12; c1: +2, -2, keep 8, valid 5/7; c2: +3, -3, keep 7, valid 4/8; c3: +3, -3, keep 7, valid 13/15; c4: +3, -3, keep 7, valid 10/22
+
+===== N15_M07_F04 continual batch 5/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 5/1136 - target-model argmax 54.69% | clustering iter 1 39.06%
+[Pseudo] N15_M07_F04 continual batch 5/1136 - current batch pseudo-label accuracy 39.06% | source-model classifier accuracy 56.25%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 5/1136 - inserted 14, replaced 10, size 46->50 | c0: +3, -3, keep 7, valid 7/8; c1: +3, -2, keep 7, valid 5/8; c2: +2, -1, keep 8, valid 5/11; c3: +2, -2, keep 8, valid 15/16; c4: +4, -2, keep 6, valid 10/21
+[N15_M07_F04] Continual batch 5/1136 - accuracy 71.56%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 6/1136 - inserted 8, replaced 5, size 47->50 | c0: +1, -1, keep 9, valid 10/11; c1: +1, -0, keep 9, valid 3/6; c2: +1, -1, keep 9, valid 5/10; c3: +4, -3, keep 6, valid 13/13; c4: +1, -0, keep 9, valid 5/24
+[Buffer] N15_M07_F04 continual batch 7/1136 - inserted 9, replaced 9, size 50->50 | c0: +0, -0, keep 10, valid 8/12; c1: +3, -3, keep 7, valid 7/7; c2: +4, -4, keep 6, valid 7/9; c3: +0, -0, keep 10, valid 4/9; c4: +2, -2, keep 8, valid 10/27
+[Buffer] N15_M07_F04 continual batch 8/1136 - inserted 7, replaced 7, size 50->50 | c0: +3, -3, keep 7, valid 10/10; c1: +2, -2, keep 8, valid 9/10; c2: +0, -0, keep 10, valid 5/8; c3: +2, -2, keep 8, valid 9/12; c4: +0, -0, keep 10, valid 7/24
+[Buffer] N15_M07_F04 continual batch 9/1136 - inserted 4, replaced 4, size 50->50 | c0: +1, -1, keep 9, valid 5/5; c1: +2, -2, keep 8, valid 4/8; c2: +1, -1, keep 9, valid 12/19; c3: +0, -0, keep 10, valid 8/13; c4: +0, -0, keep 10, valid 6/19
+
+===== N15_M07_F04 continual batch 10/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 10/1136 - target-model argmax 76.56% | clustering iter 1 53.12%
+[Pseudo] N15_M07_F04 continual batch 10/1136 - current batch pseudo-label accuracy 53.12% | source-model classifier accuracy 71.88%
+[Buffer] N15_M07_F04 continual batch 10/1136 - inserted 6, replaced 6, size 50->50 | c0: +3, -3, keep 7, valid 16/16; c1: +2, -2, keep 8, valid 11/13; c2: +0, -0, keep 10, valid 6/12; c3: +0, -0, keep 10, valid 6/7; c4: +1, -1, keep 9, valid 2/16
+[N15_M07_F04] Continual batch 10/1136 - accuracy 71.52%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 11/1136 - inserted 7, replaced 6, size 49->50 | c0: +0, -0, keep 10, valid 9/10; c1: +3, -3, keep 7, valid 8/16; c2: +2, -2, keep 8, valid 8/9; c3: +2, -1, keep 8, valid 10/14; c4: +0, -0, keep 10, valid 5/15
+[Buffer] N15_M07_F04 continual batch 12/1136 - inserted 3, replaced 3, size 50->50 | c0: +1, -1, keep 9, valid 11/13; c1: +1, -1, keep 9, valid 6/13; c2: +0, -0, keep 10, valid 6/12; c3: +0, -0, keep 10, valid 8/11; c4: +1, -1, keep 9, valid 7/15
+[Buffer] N15_M07_F04 continual batch 13/1136 - inserted 2, replaced 2, size 50->50 | c0: +0, -0, keep 10, valid 8/9; c1: +1, -1, keep 9, valid 4/7; c2: +0, -0, keep 10, valid 7/10; c3: +0, -0, keep 10, valid 14/20; c4: +1, -1, keep 9, valid 3/18
+[Buffer] N15_M07_F04 continual batch 14/1136 - inserted 4, replaced 4, size 50->50 | c0: +1, -1, keep 9, valid 9/10; c1: +3, -3, keep 7, valid 10/11; c2: +0, -0, keep 10, valid 5/10; c3: +0, -0, keep 10, valid 9/12; c4: +0, -0, keep 10, valid 6/21
+
+===== N15_M07_F04 continual batch 15/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 15/1136 - target-model argmax 73.44% | clustering iter 1 50.00%
+[Pseudo] N15_M07_F04 continual batch 15/1136 - current batch pseudo-label accuracy 50.00% | source-model classifier accuracy 78.12%
+[Buffer] N15_M07_F04 continual batch 15/1136 - inserted 5, replaced 5, size 50->50 | c0: +1, -1, keep 9, valid 12/14; c1: +0, -0, keep 10, valid 2/6; c2: +1, -1, keep 9, valid 4/9; c3: +2, -2, keep 8, valid 9/12; c4: +1, -1, keep 9, valid 7/23
+[N15_M07_F04] Continual batch 15/1136 - accuracy 71.41%
+[Buffer] N15_M07_F04 continual batch 16/1136 - inserted 2, replaced 2, size 50->50 | c0: +0, -0, keep 10, valid 7/7; c1: +0, -0, keep 10, valid 7/12; c2: +1, -1, keep 9, valid 7/10; c3: +0, -0, keep 10, valid 8/14; c4: +1, -1, keep 9, valid 6/21
+[Buffer] N15_M07_F04 continual batch 17/1136 - inserted 3, replaced 3, size 50->50 | c0: +0, -0, keep 10, valid 10/11; c1: +1, -1, keep 9, valid 9/15; c2: +1, -1, keep 9, valid 7/11; c3: +1, -1, keep 9, valid 7/11; c4: +0, -0, keep 10, valid 3/16
+[Buffer] N15_M07_F04 continual batch 18/1136 - inserted 1, replaced 1, size 50->50 | c0: +1, -1, keep 9, valid 10/11; c1: +0, -0, keep 10, valid 3/5; c2: +0, -0, keep 10, valid 5/8; c3: +0, -0, keep 10, valid 11/18; c4: +0, -0, keep 10, valid 3/22
+[Buffer] N15_M07_F04 continual batch 19/1136 - inserted 4, replaced 4, size 50->50 | c0: +1, -1, keep 9, valid 7/7; c1: +1, -1, keep 9, valid 4/9; c2: +0, -0, keep 10, valid 5/7; c3: +0, -0, keep 10, valid 13/16; c4: +2, -2, keep 8, valid 5/25
+
+===== N15_M07_F04 continual batch 20/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 20/1136 - target-model argmax 78.12% | clustering iter 1 51.56%
+[Pseudo] N15_M07_F04 continual batch 20/1136 - current batch pseudo-label accuracy 51.56% | source-model classifier accuracy 73.44%
+[Buffer] N15_M07_F04 continual batch 20/1136 - inserted 4, replaced 4, size 50->50 | c0: +0, -0, keep 10, valid 12/14; c1: +1, -1, keep 9, valid 5/8; c2: +1, -1, keep 9, valid 10/15; c3: +1, -1, keep 9, valid 9/12; c4: +1, -1, keep 9, valid 3/15
+[N15_M07_F04] Continual batch 20/1136 - accuracy 70.19%
+[Buffer] N15_M07_F04 continual batch 21/1136 - inserted 4, replaced 4, size 50->50 | c0: +0, -0, keep 10, valid 7/7; c1: +1, -1, keep 9, valid 8/18; c2: +0, -0, keep 10, valid 4/8; c3: +2, -2, keep 8, valid 9/13; c4: +1, -1, keep 9, valid 5/18
+[Buffer] N15_M07_F04 continual batch 22/1136 - inserted 2, replaced 2, size 50->50 | c0: +1, -1, keep 9, valid 9/10; c1: +0, -0, keep 10, valid 6/13; c2: +0, -0, keep 10, valid 3/8; c3: +0, -0, keep 10, valid 7/8; c4: +1, -1, keep 9, valid 10/25
+[Buffer] N15_M07_F04 continual batch 23/1136 - inserted 2, replaced 2, size 50->50 | c0: +0, -0, keep 10, valid 12/12; c1: +0, -0, keep 10, valid 3/6; c2: +0, -0, keep 10, valid 5/8; c3: +2, -2, keep 8, valid 11/16; c4: +0, -0, keep 10, valid 9/22
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 24/1136 - inserted 3, replaced 2, size 49->50 | c0: +0, -0, keep 10, valid 9/9; c1: +1, -1, keep 9, valid 6/12; c2: +0, -0, keep 10, valid 5/7; c3: +1, -1, keep 9, valid 16/22; c4: +1, -0, keep 9, valid 7/14
+
+===== N15_M07_F04 continual batch 25/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 25/1136 - target-model argmax 73.44% | clustering iter 1 46.88%
+[Pseudo] N15_M07_F04 continual batch 25/1136 - current batch pseudo-label accuracy 46.88% | source-model classifier accuracy 70.31%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] N15_M07_F04 continual batch 25/1136 - inserted 4, replaced 3, size 49->50 | c0: +1, -1, keep 9, valid 10/11; c1: +0, -0, keep 10, valid 3/7; c2: +1, -1, keep 9, valid 10/18; c3: +1, -1, keep 9, valid 14/17; c4: +1, -0, keep 9, valid 2/11
+[N15_M07_F04] Continual batch 25/1136 - accuracy 69.70%
+[Buffer] N15_M07_F04 continual batch 26/1136 - inserted 3, replaced 3, size 50->50 | c0: +1, -1, keep 9, valid 13/16; c1: +0, -0, keep 10, valid 7/11; c2: +0, -0, keep 10, valid 5/10; c3: +0, -0, keep 10, valid 9/12; c4: +2, -2, keep 8, valid 7/15
+[Buffer] N15_M07_F04 continual batch 27/1136 - inserted 1, replaced 1, size 50->50 | c0: +0, -0, keep 10, valid 14/15; c1: +0, -0, keep 10, valid 4/8; c2: +0, -0, keep 10, valid 6/11; c3: +1, -1, keep 9, valid 12/17; c4: +0, -0, keep 10, valid 5/13
+[Buffer] N15_M07_F04 continual batch 28/1136 - inserted 2, replaced 2, size 50->50 | c0: +0, -0, keep 10, valid 7/7; c1: +0, -0, keep 10, valid 6/7; c2: +0, -0, keep 10, valid 9/18; c3: +2, -2, keep 8, valid 12/16; c4: +0, -0, keep 10, valid 8/16
+[Buffer] N15_M07_F04 continual batch 29/1136 - inserted 2, replaced 2, size 50->50 | c0: +0, -0, keep 10, valid 8/9; c1: +1, -1, keep 9, valid 8/12; c2: +0, -0, keep 10, valid 5/10; c3: +1, -1, keep 9, valid 6/10; c4: +0, -0, keep 10, valid 4/23
+
+===== N15_M07_F04 continual batch 30/1136 =====
+[PseudoTrace] N15_M07_F04 continual batch 30/1136 - target-model argmax 73.44% | clustering iter 1 50.00%
+[Pseudo] N15_M07_F04 continual batch 30/1136 - current batch pseudo-label accuracy 50.00% | source-model classifier accuracy 73.44%
+[Buffer] N15_M07_F04 continual batch 30/1136 - inserted 2, replaced 2, size 50->50 | c0: +0, -0, keep 10, valid 10/13; c1: +0, -0, keep 10, valid 9/17; c2: +0, -0, keep 10, valid 3/4; c3: +1, -1, keep 9, valid 9/11; c4: +1, -1, keep 9, valid 7/19

@@ -1,0 +1,40 @@
+==========================================
+gpu_id:0
+s:0
+t:None
+max_epoch:10
+batch_size:32
+worker:2
+dset:fft
+lr:0.001
+net:cnn4
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+train_again:True
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:san
+da:uda
+start_from_ckp:False
+domain_protocol:per_condition
+class_protocol:5cl
+class_num:5
+name_src:N15M07F10
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\fft\N15M07F10
+log_stem:cnn4_mb32_det
+
+Task: N15M07F10, Iter:2043/20430; Accuracy source_tr/source_te = 93.69%/92.66%
+Task: N15M07F10, Iter:4086/20430; Accuracy source_tr/source_te = 97.32%/96.52%
+Task: N15M07F10, Iter:6129/20430; Accuracy source_tr/source_te = 98.17%/97.59%
+Task: N15M07F10, Iter:8172/20430; Accuracy source_tr/source_te = 98.69%/98.25%
+Task: N15M07F10, Iter:10215/20430; Accuracy source_tr/source_te = 98.83%/98.35%
+Task: N15M07F10, Iter:12258/20430; Accuracy source_tr/source_te = 98.73%/98.32%
+Task: N15M07F10, Iter:14301/20430; Accuracy source_tr/source_te = 99.04%/98.62%
+Task: N15M07F10, Iter:16344/20430; Accuracy source_tr/source_te = 99.14%/98.83%
+Task: N15M07F10, Iter:18387/20430; Accuracy source_tr/source_te = 99.13%/98.84%
+Task: N15M07F10, Iter:20430/20430; Accuracy source_tr/source_te = 99.24%/98.94%

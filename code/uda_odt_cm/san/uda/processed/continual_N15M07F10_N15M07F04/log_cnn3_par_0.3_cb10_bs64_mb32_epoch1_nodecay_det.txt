@@ -1,0 +1,470 @@
+==========================================
+gpu_id:0
+s:0
+t:[2]
+max_epoch:1
+batch_size:32
+inference_batch_size:32
+worker:2
+dset:processed
+lr:0.0001
+net:cnn3
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:None
+continual_batch_size:64
+class_buffer_size:10
+replay:None
+interval_batch:5
+domain_protocol:per_condition
+class_protocol:5cl
+class_num:5
+domain_names:['N15_M07_F10', 'N15_M01_F10', 'N15_M07_F04', 'N09_M07_F10']
+target_sequence:[2]
+data_root:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\data
+source_domain:N15_M07_F10
+name_src:N15M07F10
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\processed\N15M07F10
+sequence_token:N15M07F10_N15M07F04
+output_dir_seq:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\processed\continual_N15M07F10_N15M07F04
+savename:cnn3_par_0.3_cb10_bs64_mb32_epoch1_nodecay_det
+
+
+=== Adapting to N15_M07_F04 (1/1) - 72688 samples ===
+[Optim] feature_lr=1.00e-05, bottleneck_lr=1.00e-04, continual_batch_size=64, replay=None, class_buffer_size=10
+[Eval] Before adaptation on N15_M07_F04: accuracy 61.94%
+[Pseudo] N15_M07_F04 continual batch 1/1136 - current batch pseudo-label accuracy 53.12%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 5/1136 - current batch pseudo-label accuracy 40.62%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 5/1136 - accuracy 71.40%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 10/1136 - current batch pseudo-label accuracy 68.75%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 10/1136 - accuracy 73.27%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 15/1136 - current batch pseudo-label accuracy 67.19%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 15/1136 - accuracy 73.17%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 20/1136 - current batch pseudo-label accuracy 68.75%
+[Buffer] Removed 5 inconsistent samples.
+[N15_M07_F04] Continual batch 20/1136 - accuracy 72.81%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 25/1136 - current batch pseudo-label accuracy 56.25%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 25/1136 - accuracy 72.58%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 30/1136 - current batch pseudo-label accuracy 57.81%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 30/1136 - accuracy 73.54%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 35/1136 - current batch pseudo-label accuracy 60.94%
+[N15_M07_F04] Continual batch 35/1136 - accuracy 73.58%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 40/1136 - current batch pseudo-label accuracy 59.38%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 40/1136 - accuracy 73.96%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 45/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 5 inconsistent samples.
+[N15_M07_F04] Continual batch 45/1136 - accuracy 73.74%
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 50/1136 - current batch pseudo-label accuracy 60.94%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 50/1136 - accuracy 72.54%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 11 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 55/1136 - current batch pseudo-label accuracy 71.88%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 55/1136 - accuracy 70.88%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 60/1136 - current batch pseudo-label accuracy 56.25%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 60/1136 - accuracy 72.46%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 65/1136 - current batch pseudo-label accuracy 48.44%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 65/1136 - accuracy 71.45%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 70/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 70/1136 - accuracy 71.56%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 75/1136 - current batch pseudo-label accuracy 67.19%
+[N15_M07_F04] Continual batch 75/1136 - accuracy 70.91%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 80/1136 - current batch pseudo-label accuracy 59.38%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 80/1136 - accuracy 71.41%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 85/1136 - current batch pseudo-label accuracy 50.00%
+[N15_M07_F04] Continual batch 85/1136 - accuracy 71.78%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 90/1136 - current batch pseudo-label accuracy 54.69%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 90/1136 - accuracy 72.01%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 95/1136 - current batch pseudo-label accuracy 54.69%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 95/1136 - accuracy 71.81%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 100/1136 - current batch pseudo-label accuracy 57.81%
+[N15_M07_F04] Continual batch 100/1136 - accuracy 71.29%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 105/1136 - current batch pseudo-label accuracy 53.12%
+[N15_M07_F04] Continual batch 105/1136 - accuracy 71.10%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 110/1136 - current batch pseudo-label accuracy 59.38%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 110/1136 - accuracy 71.64%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 115/1136 - current batch pseudo-label accuracy 59.38%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 115/1136 - accuracy 71.57%
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 120/1136 - current batch pseudo-label accuracy 68.75%
+[Buffer] Removed 4 inconsistent samples.
+[N15_M07_F04] Continual batch 120/1136 - accuracy 71.14%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 125/1136 - current batch pseudo-label accuracy 51.56%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 125/1136 - accuracy 71.49%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 130/1136 - current batch pseudo-label accuracy 59.38%
+[Buffer] Removed 5 inconsistent samples.
+[N15_M07_F04] Continual batch 130/1136 - accuracy 71.36%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 135/1136 - current batch pseudo-label accuracy 46.88%
+[N15_M07_F04] Continual batch 135/1136 - accuracy 71.38%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 140/1136 - current batch pseudo-label accuracy 50.00%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 140/1136 - accuracy 70.97%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 145/1136 - current batch pseudo-label accuracy 57.81%
+[N15_M07_F04] Continual batch 145/1136 - accuracy 70.74%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 150/1136 - current batch pseudo-label accuracy 53.12%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 150/1136 - accuracy 70.39%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 155/1136 - current batch pseudo-label accuracy 59.38%
+[N15_M07_F04] Continual batch 155/1136 - accuracy 71.19%
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 160/1136 - current batch pseudo-label accuracy 62.50%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 160/1136 - accuracy 70.86%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 165/1136 - current batch pseudo-label accuracy 53.12%
+[N15_M07_F04] Continual batch 165/1136 - accuracy 70.11%
+[Pseudo] N15_M07_F04 continual batch 170/1136 - current batch pseudo-label accuracy 67.19%
+[Buffer] Removed 5 inconsistent samples.
+[N15_M07_F04] Continual batch 170/1136 - accuracy 70.26%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 175/1136 - current batch pseudo-label accuracy 60.94%
+[N15_M07_F04] Continual batch 175/1136 - accuracy 69.66%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 180/1136 - current batch pseudo-label accuracy 56.25%
+[N15_M07_F04] Continual batch 180/1136 - accuracy 70.25%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 185/1136 - current batch pseudo-label accuracy 70.31%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 185/1136 - accuracy 70.07%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 190/1136 - current batch pseudo-label accuracy 62.50%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 190/1136 - accuracy 70.67%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 195/1136 - current batch pseudo-label accuracy 64.06%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 195/1136 - accuracy 70.35%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 200/1136 - current batch pseudo-label accuracy 62.50%
+[N15_M07_F04] Continual batch 200/1136 - accuracy 70.50%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 205/1136 - current batch pseudo-label accuracy 54.69%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 205/1136 - accuracy 69.85%
+[Pseudo] N15_M07_F04 continual batch 210/1136 - current batch pseudo-label accuracy 60.94%
+[N15_M07_F04] Continual batch 210/1136 - accuracy 69.18%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 215/1136 - current batch pseudo-label accuracy 62.50%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 215/1136 - accuracy 69.38%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 220/1136 - current batch pseudo-label accuracy 57.81%
+[N15_M07_F04] Continual batch 220/1136 - accuracy 69.48%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 225/1136 - current batch pseudo-label accuracy 56.25%
+[Buffer] Removed 4 inconsistent samples.
+[N15_M07_F04] Continual batch 225/1136 - accuracy 69.78%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 230/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 230/1136 - accuracy 69.44%
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 235/1136 - current batch pseudo-label accuracy 59.38%
+[N15_M07_F04] Continual batch 235/1136 - accuracy 69.60%
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 240/1136 - current batch pseudo-label accuracy 50.00%
+[N15_M07_F04] Continual batch 240/1136 - accuracy 68.87%
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 245/1136 - current batch pseudo-label accuracy 56.25%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 245/1136 - accuracy 68.43%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 250/1136 - current batch pseudo-label accuracy 45.31%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 250/1136 - accuracy 69.15%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 255/1136 - current batch pseudo-label accuracy 65.62%
+[N15_M07_F04] Continual batch 255/1136 - accuracy 69.59%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 260/1136 - current batch pseudo-label accuracy 57.81%
+[Buffer] Removed 4 inconsistent samples.
+[N15_M07_F04] Continual batch 260/1136 - accuracy 68.79%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 265/1136 - current batch pseudo-label accuracy 51.56%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 265/1136 - accuracy 68.46%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 270/1136 - current batch pseudo-label accuracy 51.56%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 270/1136 - accuracy 68.12%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 275/1136 - current batch pseudo-label accuracy 54.69%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 275/1136 - accuracy 67.93%
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 280/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 280/1136 - accuracy 68.68%
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 285/1136 - current batch pseudo-label accuracy 60.94%
+[N15_M07_F04] Continual batch 285/1136 - accuracy 69.17%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 290/1136 - current batch pseudo-label accuracy 54.69%
+[N15_M07_F04] Continual batch 290/1136 - accuracy 69.09%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 295/1136 - current batch pseudo-label accuracy 57.81%
+[Buffer] Removed 3 inconsistent samples.
+[N15_M07_F04] Continual batch 295/1136 - accuracy 69.13%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 300/1136 - current batch pseudo-label accuracy 54.69%
+[N15_M07_F04] Continual batch 300/1136 - accuracy 68.70%
+[Pseudo] N15_M07_F04 continual batch 305/1136 - current batch pseudo-label accuracy 53.12%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 305/1136 - accuracy 68.72%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 310/1136 - current batch pseudo-label accuracy 54.69%
+[N15_M07_F04] Continual batch 310/1136 - accuracy 68.15%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 315/1136 - current batch pseudo-label accuracy 59.38%
+[N15_M07_F04] Continual batch 315/1136 - accuracy 68.33%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 320/1136 - current batch pseudo-label accuracy 48.44%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 320/1136 - accuracy 68.11%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 325/1136 - current batch pseudo-label accuracy 71.88%
+[Buffer] Removed 6 inconsistent samples.
+[N15_M07_F04] Continual batch 325/1136 - accuracy 67.95%
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 330/1136 - current batch pseudo-label accuracy 56.25%
+[N15_M07_F04] Continual batch 330/1136 - accuracy 67.21%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 335/1136 - current batch pseudo-label accuracy 51.56%
+[Buffer] Removed 4 inconsistent samples.
+[N15_M07_F04] Continual batch 335/1136 - accuracy 67.92%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 340/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 340/1136 - accuracy 68.31%
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 5 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 345/1136 - current batch pseudo-label accuracy 62.50%
+[N15_M07_F04] Continual batch 345/1136 - accuracy 68.32%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 350/1136 - current batch pseudo-label accuracy 57.81%
+[N15_M07_F04] Continual batch 350/1136 - accuracy 68.12%
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 355/1136 - current batch pseudo-label accuracy 62.50%
+[N15_M07_F04] Continual batch 355/1136 - accuracy 67.22%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 360/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 360/1136 - accuracy 66.94%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 4 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 365/1136 - current batch pseudo-label accuracy 76.56%
+[N15_M07_F04] Continual batch 365/1136 - accuracy 66.96%
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 370/1136 - current batch pseudo-label accuracy 54.69%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 370/1136 - accuracy 66.30%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 375/1136 - current batch pseudo-label accuracy 57.81%
+[Buffer] Removed 5 inconsistent samples.
+[N15_M07_F04] Continual batch 375/1136 - accuracy 66.77%
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 380/1136 - current batch pseudo-label accuracy 67.19%
+[Buffer] Removed 4 inconsistent samples.
+[N15_M07_F04] Continual batch 380/1136 - accuracy 66.81%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 385/1136 - current batch pseudo-label accuracy 65.62%
+[Buffer] Removed 1 inconsistent samples.
+[N15_M07_F04] Continual batch 385/1136 - accuracy 66.24%
+[Buffer] Removed 5 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 390/1136 - current batch pseudo-label accuracy 60.94%
+[Buffer] Removed 2 inconsistent samples.
+[N15_M07_F04] Continual batch 390/1136 - accuracy 66.68%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Pseudo] N15_M07_F04 continual batch 395/1136 - current batch pseudo-label accuracy 51.56%

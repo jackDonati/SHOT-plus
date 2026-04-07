@@ -1,0 +1,116 @@
+==========================================
+gpu_id:0
+s:0
+t:[3]
+max_epoch:5
+batch_size:32
+inference_batch_size:32
+worker:2
+dset:fft
+lr:0.001
+net:cnn3
+seed:2020
+deterministic:True
+amp:False
+halfp:None
+gent:True
+ent:True
+threshold:0
+cls_par:0.3
+ent_par:1.0
+lr_decay1:0.1
+lr_decay2:1.0
+use_lr_decay:False
+lr_scope:domain
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+distance:cosine
+output:san
+output_src:san
+da:uda
+issave:True
+train_split:None
+continual_batch_size:64
+class_buffer_size:10
+replay:None
+interval_batch:200
+domain_protocol:per_condition
+class_protocol:5cl
+class_num:5
+domain_names:['N15_M07_F10', 'N15_M01_F10', 'N15_M07_F04', 'N09_M07_F10']
+target_sequence:[3]
+data_root:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\data
+source_domain:N15_M07_F10
+name_src:N15M07F10
+output_dir_src:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\fft\N15M07F10
+sequence_token:N15M07F10_N09M07F10
+output_dir_seq:C:\Users\giaco\Desktop\EIT4SEMM\dAIEDGE\workspace\ContinualSHOT\code\uda_odt_cm\san\uda\fft\continual_N15M07F10_N09M07F10
+savename:cnn3_par_0.3_cb10_bs64_mb32_epoch5_nodecay_det
+
+
+=== Adapting to N09_M07_F10 (1/1) - 72622 samples ===
+[Buffer] Removed 6 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 3 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[N09_M07_F10] Continual batch 200/1135 - accuracy 35.34%
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 2 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.
+[Buffer] Removed 1 inconsistent samples.

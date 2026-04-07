@@ -1,0 +1,6 @@
+
+Task: N15M07F10_N15M01F10, Accuracy = 93.92%
+
+Task: N15M07F10_N15M07F04, Accuracy = 73.02%
+
+Task: N15M07F10_N09M07F10, Accuracy = 36.75%
