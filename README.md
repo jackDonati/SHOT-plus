@@ -1,6 +1,6 @@
 # ContinualUDA
 
-This code was developed within the [dAIEDGE 1st Open Call](https://daiedge.eu/news/we-present-our-first-open-calls), with support from the [dAIEDGE](https://daiedge.eu/) consortium. dAIEDGE is a project funded by the European Union's Horizon Europe call HORIZON-CL4-2022-HUMAN-02-02.
+This code was developed within the [dAIEDGE 1st Open Call](https://daiedge.eu/news/we-present-our-first-open-calls), with support from the [dAIEDGE](https://daiedge.eu/) consortium. dAIEDGE is a project funded by the European Union's Horizon Europe call HORIZON-CL4-2022-HUMAN-02-02. The development of this repository was carried out independently by the authors and does not imply direct involvement or endorsement by the dAIEDGE consortium.
 
 Part of the code is derived from [SHOT](https://github.com/tim-learn/SHOT). The original project was released under the MIT License. Most files have been substantially reworked. 
 
